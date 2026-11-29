@@ -15,13 +15,19 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",s
 .bar .ic{position:relative;font-size:16px;padding:6px 10px}
 #bc{position:absolute;top:-5px;right:-5px;background:#dc2626;color:#fff;border-radius:10px;font:700 11px/1 system-ui;padding:3px 6px;font-style:normal}
 
-#load{display:none;position:fixed;inset:0;background:#0f172a45;backdrop-filter:blur(3px);z-index:30;align-items:center;justify-content:center;padding:16px}
-#load .box{background:#fff;border-radius:18px;padding:20px 24px;text-align:center;box-shadow:0 10px 35px #0003;width:100%;max-width:265px}
-#load .emo{font-size:38px;display:inline-block;animation:hop .55s ease-in-out infinite alternate}
-#load b{display:block;font-size:15px;margin-top:8px}
+#load{display:none;position:fixed;inset:0;background:#0f172a66;backdrop-filter:blur(3px);z-index:60;align-items:center;justify-content:center;padding:16px}
+#load .box{background:#fff;border-radius:18px;padding:22px 24px;text-align:center;box-shadow:0 12px 38px #0004;width:100%;max-width:290px}
+#load .emo{font-size:40px;display:inline-block;animation:hop .55s ease-in-out infinite alternate}
+#load b{display:block;font-size:16px;margin-top:8px}
 #load .fun{display:block;color:var(--g);margin-top:4px;font-size:13px;font-weight:600}
 #load small{display:block;color:var(--m);margin-top:8px;font-size:12px}
 @keyframes hop{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+
+.saved-big{background:#dcfce7;border:2px solid #16a34a;color:#14532d;border-radius:16px;padding:18px 16px;margin-bottom:12px;text-align:center}
+.saved-big .s-ico{font-size:32px;display:block;line-height:1.2}
+.saved-big b{display:block;font-size:18px;margin-top:4px}
+.saved-big .s-bn{display:block;font-size:14px;font-weight:600;margin-top:3px;color:#166534}
+.saved-big small{display:block;font-size:12.5px;margin-top:6px;opacity:.9}
 
 #tabs{display:flex;gap:6px;overflow-x:auto;padding:9px 12px;background:#fff;border-bottom:1px solid var(--b);position:sticky;top:0;z-index:10;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #tabs::-webkit-scrollbar{display:none}
@@ -50,6 +56,7 @@ textarea{min-height:82px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:2px solid #5eead4;border-color:var(--g)}
 
 .btn{width:100%;min-height:44px;background:var(--g);color:#fff;border:0;border-radius:10px;padding:11px 14px;font-size:14.5px;font-weight:600;margin-top:10px;cursor:pointer}
+.btn:disabled{opacity:.55;cursor:not-allowed}
 .btn.sec{background:#e2e8f0;color:#1e293b}
 .btn.red{background:var(--r)}
 .btn.sm{width:auto;min-height:36px;padding:6px 11px;font-size:12.5px;margin:0}
@@ -87,7 +94,7 @@ td:last-child,th:last-child{text-align:right}
 .flex>*{flex:1;min-width:0}
 .empty{text-align:center;color:var(--m);padding:20px 10px;font-size:14px}
 
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(80px);background:#0f172a;color:#fff;padding:10px 16px;border-radius:12px;font-size:13.5px;opacity:0;transition:.25s;z-index:50;max-width:92%;text-align:center;line-height:1.4}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(80px);background:#0f172a;color:#fff;padding:10px 16px;border-radius:12px;font-size:13.5px;opacity:0;transition:.25s;z-index:70;max-width:92%;text-align:center;line-height:1.4}
 #toast.show{opacity:1;transform:translateX(-50%)}
 #toast.bad{background:var(--r)}
 .toast-bn{display:block;font-size:12px;opacity:.92;margin-top:2px}
@@ -128,6 +135,9 @@ label.chk{display:flex;gap:10px;align-items:center;font-weight:500;margin:8px 0;
 
 .adv-box{background:#f8fafc;border:1px solid var(--b);border-radius:12px;padding:11px;margin-top:10px}
 .danger-box{background:#fef2f2;border:1.5px solid #fecaca;border-radius:12px;padding:12px;margin-top:12px}
+.detail-box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:11px;padding:10px 12px;margin:8px 0;font-size:13px}
+.detail-box div{margin-bottom:3px}
+.detail-box div:last-child{margin-bottom:0}
 
 .act-chart-card{background:#f8fafc;border:1px solid var(--b);border-radius:12px;padding:11px;margin:10px 0 12px}
 .act-chart-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
@@ -153,7 +163,7 @@ label.chk{display:flex;gap:10px;align-items:center;font-weight:500;margin:8px 0;
 
 @media print{#tabs,.bar,button,#toast,#al,#modal,.no-print{display:none!important}.card{box-shadow:none;border:1px solid #cbd5e1}}
 </style></head><body>
-<div id="load"><div class="box"><span class="emo" id="lemo">🍛</span><b id="lmsg">Loading...</b><span class="fun" id="lfun"></span><small id="lsub"></small></div></div>
+<div id="load"><div class="box"><span class="emo" id="lemo">🍛</span><b id="lmsg">Saving...</b><span class="fun" id="lfun"></span><small id="lsub"></small></div></div>
 <div class="bar">
   <div><b id="title">Mess Manager</b><small id="me"></small></div>
   <div style="display:flex;gap:6px;align-items:center;flex-shrink:0">
@@ -192,7 +202,7 @@ const hm = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
 const dayGap = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
 const addD = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 
-let busy = 0, slow, fun, shown = 0;
+let busy = 0, slow, fun, shown = 0, SUBMITTING = false, LAST_SAVED_BANNER = '';
 const FUN = [['🍚', 'Preparing meals...'], ['🛒', 'Checking bazar...'], ['🧮', 'Calculating bills...'], ['🧾', 'Syncing data...']];
 const load = (d, msg) => {
   busy += d; const el = $('#load');
@@ -205,7 +215,7 @@ const load = (d, msg) => {
     clearTimeout(slow); slow = setTimeout(() => $('#lsub').textContent = 'Taking a moment, please wait...', 4000);
   } else { busy = 0; shown = 0; clearInterval(fun); clearTimeout(slow); el.style.display = 'none'; }
 };
-const MSG = {save: 'Saving...', signup: 'Sending request...', login: 'Logging in...', setReturn: 'Saving...', request: 'Sending request...', boot: 'Logging in...'};
+const MSG = {save: 'Saving entry...', signup: 'Sending request...', login: 'Logging in...', setReturn: 'Saving...', request: 'Sending request...', boot: 'Logging in...'};
 const READ_ACTS = ['lists', 'reqs', 'adv', 'mo', 'nt'];
 const call = (fn, a) => fetch(API + '?fn=' + fn + '&a=' + encodeURIComponent(JSON.stringify(a))).then(r => r.json())
   .then(j => { if (!j.ok) throw new Error(j.error); return j.data; })
@@ -221,7 +231,7 @@ function bnToast_(m, bad) {
   if (bad) return 'অনুগ্রহ করে আবার চেষ্টা করুন বা তথ্য যাচাই করুন।';
   if (/approved/i.test(m)) return 'অনুমোদিত হয়েছে।';
   if (/rejected/i.test(m)) return 'বাতিল করা হয়েছে।';
-  if (/saved|updated/i.test(m)) return 'সফলভাবে সংরক্ষিত হয়েছে।';
+  if (/saved|updated/i.test(m)) return 'এন্ট্রি সফলভাবে সংরক্ষিত হয়েছে।';
   if (/sent/i.test(m)) return 'সফলভাবে পাঠানো হয়েছে।';
   return '';
 }
@@ -236,6 +246,25 @@ const err = e => toast(e.message, 1);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const wrap = h => { $('#v').innerHTML = h; window.scrollTo(0, 0); };
 const stamp = d => (d.t0 = Date.now(), d);
+
+function setSavedBanner(titleEn, titleBn, detail) {
+  LAST_SAVED_BANNER = `<div class="saved-big" id="saved_banner_card">
+    <span class="s-ico">✅</span>
+    <b>${esc(titleEn)}</b>
+    <span class="s-bn">${esc(titleBn)}</span>
+    ${detail ? `<small>${esc(detail)}</small>` : ''}
+  </div>`;
+  clearTimeout(window._sbTimer);
+  window._sbTimer = setTimeout(() => {
+    LAST_SAVED_BANNER = '';
+    const el = document.getElementById('saved_banner_card');
+    if (el) el.remove();
+  }, 8000);
+}
+const consumeSavedBanner = () => {
+  const h = LAST_SAVED_BANNER;
+  return h || '';
+};
 
 let U, P, TOK, ROLE, I, NAMES = [], D, LM, ME = {duties: [], nt: [], mo: [], adv: [], mine: []};
 let VC = {}, CUR = '', PRE = null, MIDS = [], RQ = {reqs: [], signups: []};
@@ -429,11 +458,17 @@ function signReview() {
   wrap(`<div class="card"><h3>Confirm Account Request</h3>
   <div class="table-wrap"><table><tr><td>Name</td><td><b>${esc(n)}</b></td></tr><tr><td>Mobile</td><td><b>${esc(ph)}</b></td></tr><tr><td>PIN</td><td><b>${esc(p)}</b></td></tr></table></div>
   <button class="btn" id="sc">Submit Request</button><button class="btn sec" onclick="showSignup()">Edit</button></div>`);
-  $('#sc').onclick = () => run('signup', n, p, ph).then(() => wrap(`<div class="card empty">
-    <h2>Request Sent</h2>
-    <p>Please wait — your request has been sent to the mess manager for approval.<span class="bn-note">অনুগ্রহ করে অপেক্ষা করুন, অনুমোদনের জন্য মেস ম্যানেজারের কাছে পাঠানো হয়েছে।</span></p>
-    <button class="btn" onclick="start()">Back to Sign In</button>
-  </div>`)).catch(err);
+  $('#sc').onclick = () => {
+    if (SUBMITTING) return; SUBMITTING = true; $('#sc').disabled = true;
+    run('signup', n, p, ph).then(() => {
+      SUBMITTING = false;
+      wrap(`<div class="card empty">
+        <h2>Request Sent</h2>
+        <p>Please wait — your request has been sent to the mess manager for approval.<span class="bn-note">অনুগ্রহ করে অপেক্ষা করুন, অনুমোদনের জন্য মেস ম্যানেজারের কাছে পাঠানো হয়েছে।</span></p>
+        <button class="btn" onclick="start()">Back to Sign In</button>
+      </div>`);
+    }).catch(e => { SUBMITTING = false; if ($('#sc')) $('#sc').disabled = false; err(e); });
+  };
 }
 
 // ---------- Category-Wise Top Tabs ----------
@@ -557,7 +592,7 @@ function inp(k, l, t, h) {
 function form(type, topHtml = '', showOffExtras = false, ruleKey = '') {
   const [title, sub, fs] = FORMS[type];
   const mem = ROLE === 'M' ? `<label>Member</label><select id="f_member">${I.names.map(n => `<option>${esc(n)}</option>`).join('')}</select>` : '';
-  wrap(`${topHtml}<div id="off_ok_box"></div><div class="card"><div class="p-head"><div><h2>${title}</h2><p class="sub" style="margin:0">${sub}</p></div>${ruleKey ? rulesBtn(ruleKey) : ''}</div>${mem}${fs.map(x => inp(...x)).join('')}<button class="btn" onclick="review('${type}')">Continue</button></div>${showOffExtras ? '<div id="offl"></div>' : ''}`);
+  wrap(`${consumeSavedBanner()}${topHtml}<div id="off_ok_box"></div><div class="card"><div class="p-head"><div><h2>${title}</h2><p class="sub" style="margin:0">${sub}</p></div>${ruleKey ? rulesBtn(ruleKey) : ''}</div>${mem}${fs.map(x => inp(...x)).join('')}<button class="btn" onclick="review('${type}')">Continue</button></div>${showOffExtras ? '<div id="offl"></div>' : ''}`);
   if (showOffExtras && ROLE === 'U') offList();
 }
 
@@ -578,21 +613,28 @@ function review(type) {
   const val = x => x[2] === 'shift' ? SH[d[x[0]]] : x[2].startsWith('date') ? (d[x[0]] ? fmt(d[x[0]]) : '-') : x[2] === 'number' && x[0] === 'amount' ? tk(d[x[0]]) : (d[x[0]] || '-');
   const rows = [['Member', d.member || U]].concat(fs.filter(x => !(x[0] === 'onShift' && !d.onDate)).map(x => [x[1].replace(/\s*\(.*\)/, ''), val(x)]));
   wrap(`<div class="card"><h3>Confirm Details</h3><div class="table-wrap"><table>${rows.map(r => `<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td></tr>`).join('')}</table></div>
-  <button class="btn" id="cf">Confirm</button><button class="btn sec" onclick="VIEWS[CUR]()">Edit</button></div>`);
-  $('#cf').onclick = () => run('save', U, P, type, d, TOK).then(async res => {
-    toast('Saved');
-    if (type === 'baz') {
-      try { ME = await runQ('me', U, P, TOK); VC['me' + JSON.stringify([U, P, TOK])] = ME; renderAlerts(); } catch (e) {}
-    }
-    VIEWS[CUR]();
-    if (type === 'off') {
-      const cp = (res && res.cookPhone) || (ME.contacts && ME.contacts.cookPhone) || I.cookPhone || '';
-      setTimeout(() => {
-        const box = $('#off_ok_box');
-        if (box) box.innerHTML = `<div class="alert ok" style="margin-bottom:10px"><div><b>Meal Off Confirmed</b><br>Please call the cook to inform.<span class="bn-sub">দয়া করে বুয়াকে কল দিয়ে জানিয়ে দিন।</span>${cp ? `<div style="margin-top:8px"><a class="call-btn" href="tel:${esc(cp)}">📞 Call Cook: ${esc(cp)}</a></div>` : ''}</div></div>`;
-      }, 60);
-    }
-  }).catch(err);
+  <button class="btn" id="cf">Confirm & Save Once</button><button class="btn sec" onclick="VIEWS[CUR]()">Edit</button></div>`);
+  $('#cf').onclick = () => {
+    if (SUBMITTING) return;
+    SUBMITTING = true;
+    $('#cf').disabled = true;
+    run('save', U, P, type, d, TOK).then(async res => {
+      SUBMITTING = false;
+      setSavedBanner('Entry Saved!', 'এন্ট্রি সফলভাবে সংরক্ষিত হয়েছে!', `${FORMS[type][0]} · ${d.member || U}`);
+      toast('Saved');
+      if (type === 'baz') {
+        try { ME = await runQ('me', U, P, TOK); VC['me' + JSON.stringify([U, P, TOK])] = ME; renderAlerts(); } catch (e) {}
+      }
+      VIEWS[CUR]();
+      if (type === 'off') {
+        const cp = (res && res.cookPhone) || (ME.contacts && ME.contacts.cookPhone) || I.cookPhone || '';
+        setTimeout(() => {
+          const box = $('#off_ok_box');
+          if (box) box.innerHTML = `<div class="alert ok" style="margin-bottom:10px"><div><b>Meal Off Confirmed</b><br>Please call the cook to inform.<span class="bn-sub">দয়া করে বুয়াকে কল দিয়ে জানিয়ে দিন।</span>${cp ? `<div style="margin-top:8px"><a class="call-btn" href="tel:${esc(cp)}">📞 Call Cook: ${esc(cp)}</a></div>` : ''}</div></div>`;
+        }, 60);
+      }
+    }).catch(e => { SUBMITTING = false; if ($('#cf')) $('#cf').disabled = false; err(e); });
+  };
 }
 
 function offHtml(l) {
@@ -606,7 +648,10 @@ function offList() {
   call('myOffs', [U, P, TOK]).then(l => { VC[k] = l; if (!typing()) draw(l); }).catch(err);
 }
 function ret(id) {
-  run('setReturn', U, P, id, $('#r_' + id).value, $('#s_' + id).value, TOK).then(() => { toast('Meal turned back on'); VIEWS[CUR](); }).catch(err);
+  if (SUBMITTING) return; SUBMITTING = true;
+  run('setReturn', U, P, id, $('#r_' + id).value, $('#s_' + id).value, TOK).then(() => {
+    SUBMITTING = false; setSavedBanner('Meal Turned On!', 'মিল পুনরায় চালু হয়েছে!', ''); toast('Meal turned back on'); VIEWS[CUR]();
+  }).catch(e => { SUBMITTING = false; err(e); });
 }
 
 // ---------- Member Category: Meals ----------
@@ -614,7 +659,7 @@ function vMeals() {
   const bar = `<div class="card"><h2>Meals</h2><div class="optbar">${[['today', 'Today\'s Meals'], ['off', 'Meal Off'], ['guest', 'Guest Meal']].map(x => `<button class="optbtn ${MEAL_SUB === x[0] ? 'on' : ''}" onclick="MEAL_SUB='${x[0]}';vMeals()">${x[1]}</button>`).join('')}</div></div>`;
   if (MEAL_SUB === 'off') return form('off', bar, true, 'off');
   if (MEAL_SUB === 'guest') return form('guest', bar, false, 'guest');
-  wrap(bar + `<div class="card"><div class="p-head"><div><h3>Today's Meals</h3><p class="sub" style="margin:0">See who is eating on the selected date.</p></div>${rulesBtn('today')}</div><label>Date</label><input type="date" id="dd" value="${I.today}" onchange="loadDay()"><div id="dr"><div class="empty">Loading...</div></div></div>`);
+  wrap(`${consumeSavedBanner()}${bar}<div class="card"><div class="p-head"><div><h3>Today's Meals</h3><p class="sub" style="margin:0">See who is eating on the selected date.</p></div>${rulesBtn('today')}</div><label>Date</label><input type="date" id="dd" value="${I.today}" onchange="loadDay()"><div id="dr"><div class="empty">Loading...</div></div></div>`);
   loadDay();
 }
 
@@ -1113,13 +1158,13 @@ const getDisNt = () => { try { return JSON.parse(localStorage.getItem(disKey()) 
 const addDisNt = id => { try { const a = getDisNt(); if (a.indexOf(id) < 0) { a.push(id); localStorage.setItem(disKey(), JSON.stringify(a.slice(-150))); } } catch (e) {} };
 const getPaidAdv = () => { try { return JSON.parse(localStorage.getItem(paidAdvKey()) || '[]'); } catch (e) { return []; } };
 const addPaidAdv = id => { if (!id) return; try { const a = getPaidAdv(); if (a.indexOf(id) < 0) { a.push(id); localStorage.setItem(paidAdvKey(), JSON.stringify(a.slice(-200))); } } catch (e) {} };
-const stMap = m => { const o = {}; (m.mine || []).forEach(r => o[r[0]] = r[8]); return o; };
+const stMap = m => { const o = {}; (m.mine || []).forEach(r => o[r[0]] = r[8] + '|' + (r[9] || '')); return o; };
 const reqText = r => r[3] === 'pay' ? tk(r[4]) + ' advance request' : r[3] === 'grace' ? 'Grace request' : 'Request ("' + r[7] + '")';
 
 function syncSettledAdvances(m) {
   if (!m) return;
   const paidIds = new Set(getPaidAdv());
-  (m.mine || []).forEach(r => { if (r[3] === 'pay' && r[8] === 'Approved' && r[6] && String(r[6]).startsWith('ADV')) paidIds.add(String(r[6])); });
+  (m.mine || []).forEach(r => { if (r[3] === 'pay' && r[8] === 'Approved' && r[10]) paidIds.add(String(r[10])); });
   try { localStorage.setItem(paidAdvKey(), JSON.stringify(Array.from(paidIds).slice(-200))); } catch (e) {}
   if (Array.isArray(m.adv)) m.adv = m.adv.filter(a => String(a[5] || '').toLowerCase() !== 'paid' && !paidIds.has(String(a[0])));
 }
@@ -1151,7 +1196,14 @@ function startPoll() {
       } else {
         let shouldShowModal = false;
         const s = stMap(m);
-        Object.keys(s).forEach(id => { if (lastSt && lastSt[id] === 'Pending' && s[id] !== 'Pending') { toast('Request updated: ' + s[id]); shouldShowModal = true; } });
+        Object.keys(s).forEach(id => {
+          const prevVal = lastSt ? lastSt[id] : null;
+          if (prevVal !== null && prevVal !== s[id]) {
+            const stOnly = s[id].split('|')[0];
+            toast('Request updated: ' + stOnly);
+            shouldShowModal = true;
+          }
+        });
         lastSt = s;
         if (!m.messEnded && (newIds(ME.adv, m.adv) || newIds(ME.mo, m.mo) || newIds(ME.nt, m.nt))) { toast('New update from Manager'); shouldShowModal = true; }
         ME = m; VC['me' + JSON.stringify([U, P, TOK])] = m; renderAlerts();
@@ -1204,9 +1256,17 @@ function showModal() {
   const items = notices().filter(x => (x.modal !== undefined ? x.modal : x.lvl !== 'info') && (!x.once || seen.indexOf(x.k) < 0)).map(x => { if (x.once) MIDS.push(x.k); return {lvl: x.lvl, html: x.html}; });
   let goReq = false;
   if (ROLE === 'U') {
-    (ME.mine || []).filter(r => r[8] !== 'Pending' && seen.indexOf(r[0]) < 0).forEach(r => {
-      MIDS.push(r[0]); const ok = r[8] === 'Approved';
-      items.push({lvl: ok ? 'ok' : 'red', html: `<b>${esc(reqText(r))}</b>: <b>${r[8]}</b>${r[9] ? '<br>' + esc(r[9]) : ''}<span class="bn-sub">${ok ? 'আপনার অনুরোধ অনুমোদিত হয়েছে।' : 'আপনার অনুরোধ বাতিল করা হয়েছে।'}</span>`});
+    (ME.mine || []).filter(r => r[8] !== 'Pending').forEach(r => {
+      const sigKey = r[0] + '|' + r[8] + '|' + (r[9] || '');
+      if (seen.indexOf(sigKey) < 0) {
+        MIDS.push(sigKey);
+        const ok = r[8] === 'Approved';
+        const changed = /changed from/i.test(String(r[9] || ''));
+        items.push({
+          lvl: changed ? 'warn' : (ok ? 'ok' : 'red'),
+          html: `<b>${esc(reqText(r))}</b>: <b>${r[8]}</b>${r[9] ? '<br>' + esc(r[9]) : ''}<span class="bn-sub">${changed ? 'ম্যানেজার অ্যাডভান্সের পরিমাণ পরিবর্তন করেছেন এবং কারণ যুক্ত করেছেন।' : (ok ? 'আপনার অনুরোধ অনুমোদিত হয়েছে।' : 'আপনার অনুরোধ বাতিল করা হয়েছে।')}</span>`
+        });
+      }
     });
   } else if (ME.pending > 0) {
     items.push({lvl: 'warn', html: `You have <b>${ME.pending}</b> pending request(s).<span class="bn-sub">আপনার কাছে ${ME.pending}টি পেন্ডিং রিকোয়েস্ট রয়েছে।</span>`});
@@ -1233,15 +1293,15 @@ async function vReq(bar = '') {
     ? `<div class="alert warn"><div><b>Current Balance: −${tk(Math.abs(myBal))}</b><span class="bn-sub">আগের বকেয়া −${tk(Math.abs(myBal))} আছে; অ্যাডভান্স দিলে আগে সমন্বয় হবে।</span></div></div>`
     : myBal > 0 ? `<div class="alert ok"><div><b>Current Balance: +${tk(myBal)}</b><span class="bn-sub">আগের +${tk(myBal)} পাওনা আছে।</span></div></div>` : '';
 
-  wrap(`${bar}
+  wrap(`${consumeSavedBanner()}${bar}
   ${advs.length ? `<div class="card"><h3>Advance Requests</h3>${advs.map(a => `<div class="row"><div><b>${tk(a[1])}</b><small>Due ${fmt(a[2])}${a[3] ? ' · ' + esc(a[3]) : ''}</small></div><button class="btn sm" onclick="payAdv('${a[0]}')">Pay</button></div>`).join('')}</div>` : ''}
   <div class="card">
-    <div class="p-head"><div><h3>Submit Advance</h3><p class="sub" style="margin:0">Adjusts previous (+/−) balance automatically.</p></div>${rulesBtn('req')}</div>
+    <div class="p-head"><div><h3>Submit Advance</h3><p class="sub" style="margin:0">Select who received the money so the manager sees full details.<span class="bn-note">টাকা কার কাছে দিয়েছেন তা সিলেক্ট করুন, ম্যানেজার পুরো বিবরণ দেখতে পাবেন।</span></p></div>${rulesBtn('req')}</div>
     ${balNote}
     <label>Amount (৳)</label><input id="pa" type="number" inputmode="decimal" min="0" value="${PRE ? PRE.amount : ''}" placeholder="Example: 1000">
     <label>Date</label><input id="pd" type="date" value="${ME.today}">
-    <label>Paid To</label><select id="pt"><option value="Manager">Manager</option>${others.map(n => `<option>${esc(n)}</option>`).join('')}</select>
-    <label>Note (Optional)</label><input id="pn" value="${PRE ? esc(PRE.note) : ''}" placeholder="Example: bKash / Cash">
+    <label>Paid To (কার কাছে টাকা দিয়েছেন)</label><select id="pt"><option value="Manager">Manager</option>${others.map(n => `<option>${esc(n)}</option>`).join('')}</select>
+    <label>Note / Method (Optional)</label><input id="pn" value="${PRE ? esc(PRE.note) : ''}" placeholder="Example: Cash / bKash">
     <button class="btn" onclick="payReview()">Continue</button>
   </div>
   <div class="card">
@@ -1250,74 +1310,155 @@ async function vReq(bar = '') {
     <button class="btn sec" onclick="sendGenReq()">Send Request</button>
     ${ME.blocked ? `<div style="margin-top:12px">${pendGrace ? '<span class="badge warn">Grace pending</span>' : '<button class="btn sec" onclick="askGrace()">Request Grace Period</button>'}</div>` : ''}
   </div>
-  <div class="card"><h3>Request History</h3>${mine.length ? mine.map(r => `<div class="row"><div><b>${r[3] === 'pay' ? 'Advance ' + tk(r[4]) : r[3] === 'grace' ? 'Grace Request' : esc(r[7])}</b>${r[9] ? `<small>${esc(r[9])}</small>` : ''}</div><span class="badge ${badgeOf(r[8])}">${STL[r[8]]}</span></div>`).join('') : '<div class="empty">No requests</div>'}</div>`);
+  <div class="card"><h3>Request History</h3>${mine.length ? mine.map(r => `<div class="row"><div><b>${r[3] === 'pay' ? 'Advance ' + tk(r[4]) + (r[6] ? ' → ' + esc(r[6]) : '') : r[3] === 'grace' ? 'Grace Request' : esc(r[7])}</b>${r[9] ? `<small>${esc(r[9])}</small>` : (r[7] ? `<small>${esc(r[7])}</small>` : '')}</div><span class="badge ${badgeOf(r[8])}">${STL[r[8]]}</span></div>`).join('') : '<div class="empty">No requests</div>'}</div>`);
 }
 
 function payReview() {
   const d = {amount: $('#pa').value, date: $('#pd').value, paidTo: $('#pt').value, note: $('#pn').value.trim(), ref: PRE ? PRE.ref : ''};
   if (!(Number(d.amount) > 0) || !d.date) return toast('Enter amount and date', 1);
-  wrap(`<div class="card"><h3>Confirm Advance</h3><div class="table-wrap"><table><tr><td>Amount</td><td><b>${tk(d.amount)}</b></td></tr><tr><td>Date</td><td><b>${fmt(d.date)}</b></td></tr><tr><td>Paid To</td><td><b>${esc(d.paidTo)}</b></td></tr></table></div><button class="btn" id="pc">Confirm</button><button class="btn sec" onclick="vMemberAcc()">Edit</button></div>`);
-  $('#pc').onclick = () => run('request', U, P, 'pay', d, TOK).then(() => { if (d.ref) addPaidAdv(d.ref); PRE = null; toast('Sent'); vMemberAcc(); }).catch(err);
+  wrap(`<div class="card"><h3>Confirm Advance</h3><div class="table-wrap"><table><tr><td>Member</td><td><b>${esc(U)}</b></td></tr><tr><td>Amount</td><td><b>${tk(d.amount)}</b></td></tr><tr><td>Paid To</td><td><b>${esc(d.paidTo)}</b></td></tr><tr><td>Date</td><td><b>${fmt(d.date)}</b></td></tr><tr><td>Note</td><td><b>${esc(d.note || '-')}</b></td></tr></table></div><button class="btn" id="pc">Confirm & Send Once</button><button class="btn sec" onclick="vMemberAcc()">Edit</button></div>`);
+  $('#pc').onclick = () => {
+    if (SUBMITTING) return; SUBMITTING = true; $('#pc').disabled = true;
+    run('request', U, P, 'pay', d, TOK).then(() => {
+      SUBMITTING = false;
+      if (d.ref) addPaidAdv(d.ref);
+      PRE = null;
+      setSavedBanner('Advance Request Sent!', 'অ্যাডভান্স রিকোয়েস্ট পাঠানো হয়েছে!', `${tk(d.amount)} · Paid To: ${d.paidTo}`);
+      toast('Sent');
+      vMemberAcc();
+    }).catch(e => { SUBMITTING = false; if ($('#pc')) $('#pc').disabled = false; err(e); });
+  };
 }
-const sendGenReq = () => { const note = $('#greq_txt').value.trim(); if (!note) return toast('Enter message', 1); run('request', U, P, 'general', {note}, TOK).then(() => { toast('Sent'); vMemberAcc(); }).catch(err); };
-const askGrace = () => run('request', U, P, 'grace', {}, TOK).then(() => { toast('Sent'); vMemberAcc(); }).catch(err);
+const sendGenReq = () => {
+  if (SUBMITTING) return;
+  const note = $('#greq_txt').value.trim(); if (!note) return toast('Enter message', 1);
+  SUBMITTING = true;
+  run('request', U, P, 'general', {note}, TOK).then(() => {
+    SUBMITTING = false; setSavedBanner('Request Sent!', 'রিকোয়েস্ট সফলভাবে পাঠানো হয়েছে!', note); toast('Sent'); vMemberAcc();
+  }).catch(e => { SUBMITTING = false; err(e); });
+};
+const askGrace = () => {
+  if (SUBMITTING) return; SUBMITTING = true;
+  run('request', U, P, 'grace', {}, TOK).then(() => {
+    SUBMITTING = false; setSavedBanner('Grace Request Sent!', 'গ্রেস রিকোয়েস্ট পাঠানো হয়েছে!', ''); toast('Sent'); vMemberAcc();
+  }).catch(e => { SUBMITTING = false; err(e); });
+};
 
-// ---------- Manager Requests (Approve / Reject) ----------
+// ---------- Manager Requests (Full Details + Mandatory Reason When Amount Changed + Notification) ----------
+function checkAdvanceAmountChange(rid, origAmt) {
+  const el = document.getElementById('ra_' + rid);
+  const box = document.getElementById('chg_reason_box_' + rid);
+  if (!el || !box) return;
+  const curVal = Number(el.value);
+  const changed = curVal > 0 && Math.abs(curVal - Number(origAmt)) > 0.001;
+  box.style.display = changed ? 'block' : 'none';
+}
+
 async function vMgrReq() {
   try { RQ = await M('reqs'); } catch (e) { return err(e); }
   const pend = RQ.reqs.filter(x => String(x[8]).trim() === 'Pending');
   const done = RQ.reqs.filter(x => String(x[8]).trim() !== 'Pending').slice(0, 12);
   ME.pending = pend.length + (RQ.signups || []).length; lastPend = ME.pending; setBell();
 
-  wrap(`<div class="card"><h2>Requests</h2>${!pend.length && !(RQ.signups || []).length ? '<div class="empty">No pending requests<span class="bn-note">কোনো পেন্ডিং রিকোয়েস্ট নেই।</span></div>' : ''}</div>
+  wrap(`${consumeSavedBanner()}<div class="card"><h2>Requests</h2>${!pend.length && !(RQ.signups || []).length ? '<div class="empty">No pending requests<span class="bn-note">কোনো পেন্ডিং রিকোয়েস্ট নেই।</span></div>' : ''}</div>
   ${(RQ.signups || []).length ? `<div class="card"><h3>New Signups (${RQ.signups.length})</h3>${RQ.signups.map((s, i) => `<div class="row"><div><b>${esc(s.name)}</b><small>${esc(s.phone || '-')}</small></div><div style="display:flex;gap:6px"><button class="btn sm" onclick="rqSign(${i},'approve')">Approve</button><button class="btn sm red" onclick="rqSign(${i},'reject')">Reject</button></div></div>`).join('')}</div>` : ''}
   ${pend.map(r => {
     const rid = esc(r[0]);
-    return `<div class="card"><h3>${r[3] === 'pay' ? 'Advance: ' + esc(r[2]) + ' (' + tk(r[4]) + ')' : r[3] === 'grace' ? 'Grace: ' + esc(r[2]) : 'Request: ' + esc(r[2])}</h3>
-    ${r[7] ? `<p class="sub">${esc(r[7])}</p>` : ''}
-    ${r[3] === 'pay' ? `<label>Approve Amount (৳)</label><input id="ra_${rid}" type="number" inputmode="decimal" value="${esc(r[4])}">` : r[3] === 'general' ? `<label>Reply (Optional)</label><input id="rr_${rid}">` : ''}
-    <div class="flex" style="margin-top:10px">
-      ${r[3] === 'grace'
-        ? `<button class="btn" style="margin:0" onclick="rqGrace('${rid}',1)">Approve 1d</button><button class="btn" style="margin:0" onclick="rqGrace('${rid}',2)">Approve 2d</button><button class="btn red" style="margin:0" onclick="rqGrace('${rid}',0)">Reject</button>`
-        : `<button class="btn" style="margin:0" onclick="${r[3] === 'pay' ? `rqPay('${rid}',true)` : `rqGen('${rid}',true)`}">Approve</button><button class="btn red" style="margin:0" onclick="${r[3] === 'pay' ? `rqPay('${rid}',false)` : `rqGen('${rid}',false)`}">Reject</button>`}
-    </div></div>`;
+    const memberName = esc(r[2]);
+    const origAmt = Number(r[4] || 0);
+    const reqDate = r[5] ? fmt(r[5]) : '-';
+    const paidTo = r[6] || 'Manager';
+    const noteTxt = r[7] || '-';
+    return `<div class="card">
+      <h3>${r[3] === 'pay' ? 'Advance Request: ' + memberName : r[3] === 'grace' ? 'Grace Request: ' + memberName : 'Request: ' + memberName}</h3>
+      <div class="detail-box">
+        <div><b>Member:</b> ${memberName}</div>
+        ${r[3] === 'pay' ? `<div><b>Requested Amount:</b> ${tk(origAmt)}</div><div><b>Paid To (কার কাছে টাকা):</b> <span class="badge info">${esc(paidTo)}</span></div><div><b>Date:</b> ${esc(reqDate)}</div>` : ''}
+        <div><b>Details / Note:</b> ${esc(noteTxt)}</div>
+      </div>
+      ${r[3] === 'pay' ? `
+        <label>Approve Amount (৳) — পরিবর্তন করলে কারণ দিতে হবে</label>
+        <input id="ra_${rid}" type="number" inputmode="decimal" min="0" value="${origAmt}" oninput="checkAdvanceAmountChange('${rid}', ${origAmt})">
+        <div id="chg_reason_box_${rid}" style="display:none;margin-top:8px">
+          <label style="color:#991b1b">Reason for Changing Amount * (পরিবর্তনের কারণ)</label>
+          <input id="rcr_${rid}" placeholder="Example: Adjusted per cash receipt / partial payment">
+          <div class="hint">Member will receive a notification with this reason.<span class="bn-sub">টাকা পরিবর্তন করলে এই কারণসহ মেম্বারের কাছে নোটিফিকেশন যাবে।</span></div>
+        </div>
+      ` : r[3] === 'general' ? `<label>Reply (Optional)</label><input id="rr_${rid}">` : ''}
+      <div class="flex" style="margin-top:10px">
+        ${r[3] === 'grace'
+          ? `<button class="btn" style="margin:0" onclick="rqGrace('${rid}',1)">Approve 1d</button><button class="btn" style="margin:0" onclick="rqGrace('${rid}',2)">Approve 2d</button><button class="btn red" style="margin:0" onclick="rqGrace('${rid}',0)">Reject</button>`
+          : `<button class="btn" style="margin:0" onclick="${r[3] === 'pay' ? `rqPay('${rid}',${origAmt},true)` : `rqGen('${rid}',true)`}">Approve</button><button class="btn red" style="margin:0" onclick="${r[3] === 'pay' ? `rqPay('${rid}',${origAmt},false)` : `rqGen('${rid}',false)`}">Reject</button>`}
+      </div>
+    </div>`;
   }).join('')}
   ${done.length ? `<div class="card"><h3>Recent Decisions</h3>${done.map(r => `<div class="row"><div><b>${esc(r[2])}</b><small>${esc(r[9] || r[3])}</small></div><span class="badge ${badgeOf(r[8])}">${STL[r[8]] || esc(r[8])}</span></div>`).join('')}</div>` : ''}`);
 }
 
-const rqSign = (i, a) => M(a, {name: RQ.signups[i].name}).then(async () => { toast('Approved'); I = stamp(await run('init')); vMgrReq(); }).catch(err);
-const rqPay = (id, ok) => {
-  let reason = '';
-  if (!ok) { reason = prompt('Reason for rejection:'); if (reason === null) return; if (!reason.trim()) return toast('Reason required', 1); }
+const rqSign = (i, a) => {
+  if (SUBMITTING) return; SUBMITTING = true;
+  M(a, {name: RQ.signups[i].name}).then(async () => {
+    SUBMITTING = false; setSavedBanner('Member Updated!', 'মেম্বার অনুমোদিত/আপডেট হয়েছে!', RQ.signups[i].name);
+    toast('Approved'); I = stamp(await run('init')); vMgrReq();
+  }).catch(e => { SUBMITTING = false; err(e); });
+};
+
+const rqPay = (id, origAmt, ok) => {
+  if (SUBMITTING) return;
+  let reason = '', changeReason = '';
+  if (!ok) {
+    reason = prompt('Reason for rejection:');
+    if (reason === null) return;
+    if (!reason.trim()) return toast('Reason required', 1);
+  }
   const amtEl = document.getElementById('ra_' + id);
-  const amtVal = amtEl ? Number(amtEl.value) : 0;
+  const amtVal = amtEl ? Number(amtEl.value) : origAmt;
+  if (ok) {
+    if (!(amtVal > 0)) return toast('Enter a valid amount', 1);
+    const changed = Math.abs(amtVal - Number(origAmt)) > 0.001;
+    if (changed) {
+      const crEl = document.getElementById('rcr_' + id);
+      changeReason = crEl ? crEl.value.trim() : '';
+      if (!changeReason) {
+        if (crEl) crEl.focus();
+        return toast('Amount changed — please write a reason first', 1);
+      }
+    }
+  }
   const rqRow = (RQ.reqs || []).find(x => String(x[0]) === String(id));
-  M('decide', {id, ok, amount: ok ? amtVal : 0, reason}).then(() => {
+  SUBMITTING = true;
+  M('decide', {id, ok, amount: ok ? amtVal : 0, reason, changeReason}).then(() => {
+    SUBMITTING = false;
     if (ok && rqRow && rqRow[10]) addPaidAdv(String(rqRow[10]));
     VC = {};
+    setSavedBanner(ok ? 'Approved!' : 'Rejected!', ok ? 'অনুমোদিত হয়েছে ও মেম্বারকে জানানো হয়েছে!' : 'রিকোয়েস্ট বাতিল করা হয়েছে!', ok && changeReason ? `Amount updated · Reason: ${changeReason}` : '');
     toast(ok ? 'Approved' : 'Rejected');
     vMgrReq();
-  }).catch(err);
+  }).catch(e => { SUBMITTING = false; err(e); });
 };
+
 const rqGrace = (id, n) => {
+  if (SUBMITTING) return;
   let reason = '';
   if (!n) { reason = prompt('Reason for rejection:'); if (reason === null) return; if (!reason.trim()) return toast('Reason required', 1); }
+  SUBMITTING = true;
   M('decide', {id, ok: n > 0, days: n, reason}).then(() => {
-    VC = {};
-    toast(n ? `${n}d grace approved` : 'Rejected');
-    vMgrReq();
-  }).catch(err);
+    SUBMITTING = false; VC = {}; setSavedBanner(n ? 'Grace Approved!' : 'Rejected!', n ? `${n} দিনের গ্রেস অনুমোদিত হয়েছে!` : 'বাতিল করা হয়েছে!', '');
+    toast(n ? `${n}d grace approved` : 'Rejected'); vMgrReq();
+  }).catch(e => { SUBMITTING = false; err(e); });
 };
+
 const rqGen = (id, ok) => {
+  if (SUBMITTING) return;
   let reason = '';
   if (!ok) { reason = prompt('Reason for rejection:'); if (reason === null) return; if (!reason.trim()) return toast('Reason required', 1); }
   const repEl = document.getElementById('rr_' + id);
   const reply = ok && repEl ? repEl.value.trim() : '';
+  SUBMITTING = true;
   M('decide', {id, ok, reply, reason}).then(() => {
-    VC = {};
-    toast(ok ? 'Approved' : 'Rejected');
-    vMgrReq();
-  }).catch(err);
+    SUBMITTING = false; VC = {}; setSavedBanner(ok ? 'Approved!' : 'Rejected!', ok ? 'রিকোয়েস্ট অনুমোদিত হয়েছে!' : 'বাতিল করা হয়েছে!', '');
+    toast(ok ? 'Approved' : 'Rejected'); vMgrReq();
+  }).catch(e => { SUBMITTING = false; err(e); });
 };
 
 // ---------- Duty, Advance & Notices ----------
@@ -1385,7 +1526,10 @@ function advReview() {
   const d = {members: names, amount: $('#aa').value, due: $('#ad').value, note: $('#an').value.trim()};
   if (!names.length || !(Number(d.amount) > 0) || !d.due) return toast('Select members, amount, and due date', 1);
   wrap(`<div class="card"><h3>Confirm Advance</h3><div class="table-wrap"><table><tr><td>Members</td><td><b>${names.map(esc).join(', ')}</b></td></tr><tr><td>Amount Each</td><td><b>${tk(d.amount)}</b></td></tr><tr><td>Due</td><td><b>${fmt(d.due)}</b></td></tr></table></div><button class="btn" id="advc">Send</button><button class="btn sec" onclick="vDB()">Edit</button></div>`);
-  $('#advc').onclick = () => M('advAdd', d).then(n => { toast('Sent to ' + n); vDB(); }).catch(err);
+  $('#advc').onclick = () => {
+    if (SUBMITTING) return; SUBMITTING = true; $('#advc').disabled = true;
+    M('advAdd', d).then(n => { SUBMITTING = false; toast('Sent to ' + n); vDB(); }).catch(e => { SUBMITTING = false; if ($('#advc')) $('#advc').disabled = false; err(e); });
+  };
 }
 const advAct = (a, id) => { if (a !== 'advDone' && !confirm('Cancel request?')) return; M(a, {id}).then(() => { if (a === 'advDone') addPaidAdv(id); toast('Updated'); vDB(); }).catch(err); };
 
@@ -1414,16 +1558,20 @@ async function vAnn(bar = '', mode = 'nt') {
 }
 
 const ntSend = () => {
+  if (SUBMITTING) return;
   const text = $('#nt_t').value.trim(); if (!text) return toast('Enter message', 1);
   const selVal = $('#nt_d').value, days = selVal === 'custom' ? Number($('#nt_days_num').value) : Number(selVal);
   if (!days || days < 1) return toast('Enter valid days', 1);
-  M('ntAdd', {text, days}).then(() => { toast('Published'); vNC(); }).catch(err);
+  SUBMITTING = true;
+  M('ntAdd', {text, days}).then(() => { SUBMITTING = false; toast('Published'); vNC(); }).catch(e => { SUBMITTING = false; err(e); });
 };
 const ntDel = id => confirm('Delete notice?') && M('ntDel', {id}).then(() => { toast('Deleted'); vNC(); }).catch(err);
 const moAdd = () => {
+  if (SUBMITTING) return;
   const d = {from: $('#mo_f').value, fromShift: $('#mo_fs').value, to: $('#mo_t').value, toShift: $('#mo_ts').value, note: $('#mo_n').value.trim()};
   if (!d.from || !d.to || d.to < d.from) return toast('Invalid dates', 1);
-  M('moAdd', d).then(() => { toast('Announced'); vNC(); }).catch(err);
+  SUBMITTING = true;
+  M('moAdd', d).then(() => { SUBMITTING = false; toast('Announced'); vNC(); }).catch(e => { SUBMITTING = false; err(e); });
 };
 const moDel = id => confirm('Cancel closure?') && M('moDel', {id}).then(() => { toast('Cancelled'); vNC(); }).catch(err);
 
