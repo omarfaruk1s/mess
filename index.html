@@ -49,7 +49,7 @@ input,select,textarea{width:100%;min-height:44px;padding:10px 12px;font-size:16p
 textarea{min-height:82px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:2px solid #5eead4;border-color:var(--g)}
 
-.btn{width:100%;min-height:44px;background:var(--g);color:#fff;border:0;border-radius:10px;padding:11px 14px;font-size:15px;font-weight:600;margin-top:12px;cursor:pointer}
+.btn{width:100%;min-height:44px;background:var(--g);color:#fff;border:0;border-radius:10px;padding:11px 14px;font-size:14.5px;font-weight:600;margin-top:10px;cursor:pointer}
 .btn.sec{background:#e2e8f0;color:#1e293b}
 .btn.red{background:var(--r)}
 .btn.sm{width:auto;min-height:36px;padding:6px 11px;font-size:12.5px;margin:0}
@@ -126,6 +126,7 @@ label.chk{display:flex;gap:10px;align-items:center;font-weight:500;margin:8px 0;
 .mem-roster-row small{display:block;color:var(--m);font-size:12px}
 
 .adv-box{background:#f8fafc;border:1px solid var(--b);border-radius:12px;padding:11px;margin-top:10px}
+.danger-box{background:#fef2f2;border:1.5px solid #fecaca;border-radius:12px;padding:12px;margin-top:12px}
 
 .act-chart-card{background:#f8fafc;border:1px solid var(--b);border-radius:12px;padding:11px;margin:10px 0 12px}
 .act-chart-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
@@ -190,7 +191,6 @@ const hm = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
 const dayGap = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
 const addD = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 
-// ---------- Loading & Network ----------
 let busy = 0, slow, fun, shown = 0;
 const FUN = [['🍚', 'Preparing meals...'], ['🛒', 'Checking bazar...'], ['🧮', 'Calculating bills...'], ['🧾', 'Syncing data...']];
 const load = (d, msg) => {
@@ -225,7 +225,6 @@ let U, P, TOK, ROLE, I, NAMES = [], D, LM, ME = {duties: [], nt: [], mo: [], adv
 let VC = {}, CUR = '', PRE = null, MIDS = [], RQ = {reqs: [], signups: []};
 let MEAL_SUB = 'today', BAZ_SUB = 'entry', ACC_SUB = 'req', ENT_MODE = 'dep', DB_MODE = 'duty', MGR_INFO_SUB = 'mem', SHOW_MY_DETAIL = false, MGR_DETAIL_IDX = null, SEL_MEM_IDX = 0, SELECTED_PAST_IDX = 0;
 
-// ---------- Archive, Carry-Forward & Final Settlement ----------
 const ARCH_KEY = 'mess_archived_cycles_v1';
 const CF_KEY = 'mess_carry_balances_v1';
 const EXTRA_CONT_KEY = 'mess_extra_contacts_v1';
@@ -239,6 +238,20 @@ const getExtraContacts = () => { try { return JSON.parse(localStorage.getItem(EX
 const saveExtraContacts = list => { try { localStorage.setItem(EXTRA_CONT_KEY, JSON.stringify(list || [])); } catch (e) {} };
 const getFinalSettle = () => { try { return JSON.parse(localStorage.getItem(FINAL_SETTLE_KEY) || 'null'); } catch (e) { return null; } };
 const saveFinalSettle = obj => { try { localStorage.setItem(FINAL_SETTLE_KEY, JSON.stringify(obj || null)); } catch (e) {} };
+
+function wipeAllLocalMessData() {
+  try {
+    localStorage.removeItem(ARCH_KEY);
+    localStorage.removeItem(CF_KEY);
+    localStorage.removeItem(EXTRA_CONT_KEY);
+    localStorage.removeItem(FINAL_SETTLE_KEY);
+    Object.keys(localStorage).forEach(k => {
+      if (k.startsWith('mess_')) localStorage.removeItem(k);
+    });
+  } catch (e) {}
+  clearSess();
+  VC = {}; D = null; LM = null;
+}
 
 function applyCarryForwardToReport(repData) {
   if (!repData || !repData.ok || !repData.m) return repData;
@@ -298,20 +311,7 @@ function archiveCurrentCycleSnapshot(repData, closeDateLabel) {
   saveFinalSettle(snap);
   SELECTED_PAST_IDX = 0;
 
-  if (ME) {
-    ME.duties = [];
-    ME.nt = [];
-    ME.mo = [];
-    ME.adv = [];
-    ME.messEnded = true;
-  }
-  if (U) {
-    try {
-      localStorage.removeItem('mess_dis_nt_' + U);
-      localStorage.removeItem('mess_seen_' + U);
-      localStorage.removeItem('mess_paid_adv_' + U);
-    } catch (e) {}
-  }
+  if (ME) { ME.duties = []; ME.nt = []; ME.mo = []; ME.adv = []; ME.messEnded = true; }
   DIS = {};
   renderAlerts();
   return snap;
@@ -320,7 +320,7 @@ function archiveCurrentCycleSnapshot(repData, closeDateLabel) {
 function downloadSettlementCSV(snap, onlyMember) {
   if (!snap || !snap.members) return toast('No report data available', 1);
   const rows = [
-    ['Mess Final Settlement Report', `${snap.periodStart} to ${snap.periodEnd}`],
+    ['Mess Report', `${snap.periodStart} to ${snap.periodEnd}`],
     ['Total Bazar', snap.tb, 'Total Meals', snap.tm, 'Meal Rate', Math.round(snap.rate * 100) / 100, 'Fixed Bills', snap.fixed],
     [],
     ['Member', 'Regular Meals', 'Guest Meals', 'Total Meals', 'Meal Cost', 'Fixed Share', 'Total Expense', 'Deposits', 'Bazar Spent', 'Carry Balance', 'Final Balance (+ Receivable / - Payable)']
@@ -331,10 +331,7 @@ function downloadSettlementCSV(snap, onlyMember) {
     const totMeals = Number(m.meals || 0) + Number(m.guest || 0);
     const totExp = Number(m.mealCost || 0) + Number(m.share || 0);
     rows.push([
-      name,
-      Number(m.meals || 0),
-      Number(m.guest || 0),
-      totMeals,
+      name, Number(m.meals || 0), Number(m.guest || 0), totMeals,
       Math.round(Number(m.mealCost || 0) * 100) / 100,
       Math.round(Number(m.share || 0) * 100) / 100,
       Math.round(totExp * 100) / 100,
@@ -350,21 +347,14 @@ function downloadSettlementCSV(snap, onlyMember) {
   const a = document.createElement('a');
   a.href = url;
   a.download = `Mess_Report_${onlyMember || 'All_Members'}_${snap.periodEnd || I.today}.csv`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
   URL.revokeObjectURL(url);
   toast('Report downloaded');
 }
 
 function downloadCurrentReportCSV() {
   if (!D || !D.ok || !D.m) return toast('No active report available', 1);
-  const snap = {
-    periodStart: D.cfg && D.cfg.Start ? D.cfg.Start : '',
-    periodEnd: (D.cfg && D.cfg.End) || I.today,
-    tb: D.tb, tm: D.tm, rate: D.rate, fixed: D.fixed,
-    members: {}
-  };
+  const snap = { periodStart: D.cfg && D.cfg.Start ? D.cfg.Start : '', periodEnd: (D.cfg && D.cfg.End) || I.today, tb: D.tb, tm: D.tm, rate: D.rate, fixed: D.fixed, members: {} };
   Object.keys(D.m).forEach(n => {
     const x = D.m[n];
     snap.members[n] = { meals: x.meals, guest: x.guest, mealCost: x.mealCost, share: x.share, dep: x.dep, bazar: x.bazar, open: x.open, bal: x.bal };
@@ -391,6 +381,10 @@ function start() {
 }
 
 function showLogin() {
+  $('#tabs').style.display = 'none';
+  $('#out').style.display = 'none';
+  $('#bell').style.display = 'none';
+  $('#me').textContent = '';
   wrap(`<div class="card"><h2>Sign In</h2><p class="sub">Select your account and enter your 4-digit PIN.</p>
   <label>Account</label><select id="u"><option value="__manager">Mess Manager</option>${I.names.map(n => `<option>${esc(n)}</option>`).join('')}</select>
   <label>4-Digit PIN</label><input id="p" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
@@ -424,9 +418,9 @@ function doLogin(u, p, tok, silent) {
 
 function showSignup() {
   wrap(`<div class="card"><h2>Create Account</h2><p class="sub">Your request will be reviewed by the manager before activation.</p>
-  <label>Full Name</label><input id="sn" placeholder="e.g. Rahim Uddin">
-  <label>Mobile Number<div class="hint">11-digit number, e.g. 017XXXXXXXX</div></label><input id="sph" type="tel" inputmode="tel" maxlength="14" placeholder="017XXXXXXXX">
-  <label>4-Digit PIN<div class="hint">Used for signing in</div></label><input id="sp" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+  <label>Full Name</label><input id="sn" placeholder="Example: Rahim Uddin">
+  <label>Mobile Number<div class="hint">Example: 017XXXXXXXX</div></label><input id="sph" type="tel" inputmode="tel" maxlength="14" placeholder="017XXXXXXXX">
+  <label>4-Digit PIN<div class="hint">4 digits for sign in</div></label><input id="sp" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
   <button class="btn" onclick="signReview()">Continue</button>
   <button class="link" onclick="showLogin()">Back to Sign In</button></div>`);
 }
@@ -479,13 +473,13 @@ function ruleBoxContent() {
   const k = I.rules, n = hm(k.now) + Math.floor((Date.now() - I.t0) / 60000);
   let statusEn = '', statusBn = '';
   if (n < hm(k.dinner)) {
-    statusEn = `Now: Today's Lunch is locked (cooked at 5 AM; must notify before ${enTime(k.nextLunch)} last night). You can turn off today's Dinner before ${enTime(k.dinner)}.`;
+    statusEn = `Now: Today's Lunch is locked (cooked at 5 AM; notify before ${enTime(k.nextLunch)} last night). Turn off today's Dinner before ${enTime(k.dinner)}.`;
     statusBn = `এখন: আজকের লাঞ্চ বন্ধ করা যাবে না (ভোর ৫টায় রান্না হয়, গতকাল রাত ${bnTime(k.nextLunch)}-এর মধ্যে জানাতে হতো)। আজ বিকেল ${bnTime(k.dinner)}-এর মধ্যে আজকের ডিনার বন্ধ করতে পারবেন।`;
   } else if (n < hm(k.nextLunch)) {
-    statusEn = `Now: Today's meals are locked. You can turn off tomorrow's Lunch before ${enTime(k.nextLunch)} tonight.`;
+    statusEn = `Now: Today's meals are locked. Turn off tomorrow's Lunch before ${enTime(k.nextLunch)} tonight.`;
     statusBn = `এখন: আজকের মিল বন্ধের সময় শেষ। আগামীকালের লাঞ্চ আজ রাত ${bnTime(k.nextLunch)}-এর মধ্যে বন্ধ করতে পারবেন।`;
   } else {
-    statusEn = `Now: Today's meals and tomorrow's Lunch are locked. You can turn off meals starting from tomorrow's Dinner.`;
+    statusEn = `Now: Today's meals and tomorrow's Lunch are locked. Turn off starting from tomorrow's Dinner.`;
     statusBn = `এখন: আজকের মিল এবং আগামীকালের লাঞ্চ বন্ধের সময় শেষ। আগামীকালের ডিনার থেকে বন্ধ করতে পারবেন।`;
   }
   return `<div>
@@ -499,57 +493,30 @@ function ruleBoxContent() {
 }
 
 const PAGE_RULES = {
-  off: {
-    title: 'Meal-Off Rules / মিল বন্ধের নিয়ম',
-    body: () => ruleBoxContent()
-  },
+  off: { title: 'Meal-Off Rules / মিল বন্ধের নিয়ম', body: () => ruleBoxContent() },
   rep: {
     title: 'Billing Rules / হিসাবের নিয়ম',
     body: () => `<div>
       • <b>Meal Rate:</b> Total Bazar ÷ Total Meals (Regular + Guest).<br>
       • <b>Fixed Bills:</b> Split equally among active members.<br>
-      • <b>Balance (+ / −):</b> (Carry Balance + Deposits + Bazar) − (Meal Cost + Fixed Bills). Positive (<b>+</b>) means Receivable; Negative (<b>−</b>) means Payable.<br>
-      <span class="bn-sub"><b>সহজ হিসাব:</b> (+) চিহ্ন মানে আপনি পাবেন, আর (−) চিহ্ন মানে আপনি দিবেন। মেস শেষ হলে বাজারের শিডিউল ও নোটিশ মুছে যাবে, শুধু টাকার হিসাব ও রিপোর্ট ডাউনলোড থাকবে।</span>
+      • <b>Balance (+ / −):</b> Positive (<b>+</b>) = Receivable; Negative (<b>−</b>) = Payable.<br>
+      <span class="bn-sub"><b>সহজ হিসাব:</b> (+) চিহ্ন মানে আপনি পাবেন, আর (−) চিহ্ন মানে আপনি দিবেন।</span>
     </div>`
   },
   bazar: {
-    title: 'Bazar Entry Rules / বাজারের নিয়ম',
-    body: () => `<div>
-      • Enter the bazar date, amount (৳), and item list.<br>
-      • Submitting your bazar entry automatically clears your active Bazar Duty notice.<br>
-      <span class="bn-sub">সঠিক তারিখ ও টাকা লিখে বাজার জমা দিন। এন্ট্রি দিলে আপনার বাজার ডিউটির নোটিশ অটো চলে যাবে।</span>
-    </div>`
+    title: 'Bazar Rules / বাজারের নিয়ম',
+    body: () => `<div>• Enter date, amount (৳), and items.<br><span class="bn-sub">বাজার এন্ট্রি দিলে আপনার বাজার ডিউটির নোটিশ অটো চলে যাবে।</span></div>`
   },
   duty: {
-    title: 'Duty & Activity Rules / ডিউটির নিয়ম',
-    body: () => `<div>
-      • Assigned members handle bazar during their scheduled dates.<br>
-      • When the mess ends, all bazar schedules and notices are cleared.<br>
-      <span class="bn-sub">নির্ধারিত তারিখে বাজার সম্পন্ন করুন। মেস শেষ হলে সব বাজার শিডিউল মুছে যাবে।</span>
-    </div>`
+    title: 'Duty Rules / ডিউটির নিয়ম',
+    body: () => `<div>• Assigned members buy bazar during their scheduled dates.<br><span class="bn-sub">মেস শেষ হলে সব বাজার শিডিউল ও নোটিশ মুছে যাবে।</span></div>`
   },
   req: {
     title: 'Advance & Freeze Rules / অ্যাডভান্স ও ফ্রিজ নিয়ম',
-    body: () => `<div>
-      • Submitting an advance adjusts any previous (−) due or (+) balance automatically.<br>
-      • Unpaid dues after the manager's grace notice days expire will freeze meals until paid.<br>
-      <span class="bn-sub">অ্যাডভান্স দিলে আগের বকেয়া বা পাওনা অনুযায়ী হিসাব মিলে যাবে। গ্রেস ডে শেষ হলে বকেয়ায় মিল ফ্রিজ হতে পারে।</span>
-    </div>`
+    body: () => `<div>• Submitting advance adjusts previous (−) due or (+) balance.<br><span class="bn-sub">অ্যাডভান্স দিলে আগের বকেয়া বা পাওনা অনুযায়ী হিসাব সমন্বয় হবে। গ্রেস ডে শেষ হলে বকেয়ায় মিল ফ্রিজ হতে পারে।</span></div>`
   },
-  guest: {
-    title: 'Guest Meal Rules / গেস্ট মিলের নিয়ম',
-    body: () => `<div>
-      • Select date, shift (Lunch or Dinner), and number of guests.<br>
-      <span class="bn-sub">গেস্টের তারিখ, বেলা (Lunch/Dinner) ও সংখ্যা সঠিকভাবে দিন।</span>
-    </div>`
-  },
-  today: {
-    title: 'Daily Meal List Info / দৈনিক মিল তালিকা',
-    body: () => `<div>
-      • Shows active members for Lunch and Dinner plus guest meal counts.<br>
-      <span class="bn-sub">নির্বাচিত তারিখের লাঞ্চ ও ডিনারে কারা খাচ্ছেন এবং কয়টি গেস্ট মিল আছে তা দেখা যায়।</span>
-    </div>`
-  }
+  guest: { title: 'Guest Meal Rules / গেস্ট মিলের নিয়ম', body: () => `<div>• Add date, shift, and guest count.<br><span class="bn-sub">গেস্টের তারিখ, বেলা ও সংখ্যা সঠিকভাবে দিন।</span></div>` },
+  today: { title: 'Daily Meal List / দৈনিক মিল তালিকা', body: () => `<div>• Shows active Lunch & Dinner members plus guests.<br><span class="bn-sub">নির্বাচিত তারিখের লাঞ্চ ও ডিনারে কারা খাচ্ছেন তা দেখা যায়।</span></div>` }
 };
 
 function openRules(key) {
@@ -573,30 +540,18 @@ const FORMS = {
   ],
   guest: [
     'Guest Meal',
-    'Record guest meals for a specific date and shift.<span class="bn-note">উদাহরণ: আজ ডিনারে ২ জন গেস্ট থাকলে Count-এ 2 দিন।</span>',
-    [
-      ['date', 'Date', 'date'],
-      ['shift', 'Shift', 'shift'],
-      ['count', 'Guest Count', 'number', 'Example / উদাহরণ: 2']
-    ]
+    'Record guest meals for a date and shift.<span class="bn-note">উদাহরণ: আজ ডিনারে ২ জন গেস্ট থাকলে Count-এ 2 দিন।</span>',
+    [['date', 'Date', 'date'], ['shift', 'Shift', 'shift'], ['count', 'Guest Count', 'number', 'Example / উদাহরণ: 2']]
   ],
   baz: [
     'Bazar Entry',
-    'Record bazar expense and purchased items.<span class="bn-note">উদাহরণ: 650 টাকা ও Rice, Fish, Vegetables</span>',
-    [
-      ['date', 'Date', 'date'],
-      ['amount', 'Amount (৳)', 'number', 'Example / উদাহরণ: 650'],
-      ['items', 'Items (Optional)', 'text', 'Example / উদাহরণ: Rice, Fish, Vegetables']
-    ]
+    'Record bazar expense and items.<span class="bn-note">উদাহরণ: 650 টাকা ও Rice, Fish, Vegetables</span>',
+    [['date', 'Date', 'date'], ['amount', 'Amount (৳)', 'number', 'Example / উদাহরণ: 650'], ['items', 'Items (Optional)', 'text', 'Example / উদাহরণ: Rice, Fish, Vegetables']]
   ],
   dep: [
     'Deposit Entry',
     'Record deposit received from a member.<span class="bn-note">উদাহরণ: 3000 টাকা, Cash / bKash</span>',
-    [
-      ['date', 'Date', 'date'],
-      ['amount', 'Amount (৳)', 'number', 'Example / উদাহরণ: 3000'],
-      ['note', 'Note (Optional)', 'text', 'Example / উদাহরণ: Cash / bKash / Nagad']
-    ]
+    [['date', 'Date', 'date'], ['amount', 'Amount (৳)', 'number', 'Example / উদাহরণ: 3000'], ['note', 'Note (Optional)', 'text', 'Example / উদাহরণ: Cash / bKash / Nagad']]
   ]
 };
 
@@ -624,15 +579,9 @@ function review(type) {
 
   if (type === 'off' && ROLE === 'U') {
     const k = I.rules, nowM = hm(k.now) + Math.floor((Date.now() - I.t0) / 60000);
-    if (d.offDate === I.today && d.offShift === 'L') {
-      return toast(`Today's Lunch cannot be turned off on the same day (notify before ${enTime(k.nextLunch)} last night).`, 1);
-    }
-    if (d.offDate === I.today && d.offShift === 'D' && nowM >= hm(k.dinner)) {
-      return toast(`Today's Dinner cutoff (${enTime(k.dinner)}) has passed.`, 1);
-    }
-    if (d.offDate === addD(I.today, 1) && d.offShift === 'L' && nowM >= hm(k.nextLunch)) {
-      return toast(`Tomorrow's Lunch cutoff (${enTime(k.nextLunch)} tonight) has passed.`, 1);
-    }
+    if (d.offDate === I.today && d.offShift === 'L') return toast(`Today's Lunch cannot be turned off on the same day (notify before ${enTime(k.nextLunch)} last night).`, 1);
+    if (d.offDate === I.today && d.offShift === 'D' && nowM >= hm(k.dinner)) return toast(`Today's Dinner cutoff (${enTime(k.dinner)}) has passed.`, 1);
+    if (d.offDate === addD(I.today, 1) && d.offShift === 'L' && nowM >= hm(k.nextLunch)) return toast(`Tomorrow's Lunch cutoff (${enTime(k.nextLunch)} tonight) has passed.`, 1);
   }
 
   const val = x => x[2] === 'shift' ? SH[d[x[0]]] : x[2].startsWith('date') ? (d[x[0]] ? fmt(d[x[0]]) : '-') : x[2] === 'number' && x[0] === 'amount' ? tk(d[x[0]]) : (d[x[0]] || '-');
@@ -642,24 +591,14 @@ function review(type) {
   $('#cf').onclick = () => run('save', U, P, type, d, TOK).then(async res => {
     toast('Saved');
     if (type === 'baz') {
-      try {
-        ME = await runQ('me', U, P, TOK);
-        VC['me' + JSON.stringify([U, P, TOK])] = ME;
-        renderAlerts();
-      } catch (e) {}
+      try { ME = await runQ('me', U, P, TOK); VC['me' + JSON.stringify([U, P, TOK])] = ME; renderAlerts(); } catch (e) {}
     }
     VIEWS[CUR]();
     if (type === 'off') {
       const cp = (res && res.cookPhone) || (ME.contacts && ME.contacts.cookPhone) || I.cookPhone || '';
       setTimeout(() => {
         const box = $('#off_ok_box');
-        if (box) {
-          box.innerHTML = `<div class="alert ok" style="margin-bottom:10px"><div>
-            <b>Meal Off Confirmed</b><br>
-            Please call the cook to inform immediately.<span class="bn-sub">দয়া করে বুয়াকে কল দিয়ে জানিয়ে দিন।</span>
-            ${cp ? `<div style="margin-top:8px"><a class="call-btn" href="tel:${esc(cp)}">📞 Call Cook: ${esc(cp)}</a></div>` : ''}
-          </div></div>`;
-        }
+        if (box) box.innerHTML = `<div class="alert ok" style="margin-bottom:10px"><div><b>Meal Off Confirmed</b><br>Please call the cook to inform.<span class="bn-sub">দয়া করে বুয়াকে কল দিয়ে জানিয়ে দিন।</span>${cp ? `<div style="margin-top:8px"><a class="call-btn" href="tel:${esc(cp)}">📞 Call Cook: ${esc(cp)}</a></div>` : ''}</div></div>`;
       }, 60);
     }
   }).catch(err);
@@ -679,12 +618,12 @@ function ret(id) {
   run('setReturn', U, P, id, $('#r_' + id).value, $('#s_' + id).value, TOK).then(() => { toast('Meal turned back on'); VIEWS[CUR](); }).catch(err);
 }
 
-// ---------- Member Category: Meals (Today's Meals / Meal Off / Guest Meal) ----------
+// ---------- Member Category: Meals ----------
 function vMeals() {
   const bar = `<div class="card"><h2>Meals</h2><div class="optbar">${[['today', 'Today\'s Meals'], ['off', 'Meal Off'], ['guest', 'Guest Meal']].map(x => `<button class="optbtn ${MEAL_SUB === x[0] ? 'on' : ''}" onclick="MEAL_SUB='${x[0]}';vMeals()">${x[1]}</button>`).join('')}</div></div>`;
   if (MEAL_SUB === 'off') return form('off', bar, true, 'off');
   if (MEAL_SUB === 'guest') return form('guest', bar, false, 'guest');
-  wrap(bar + `<div class="card"><div class="p-head"><div><h3>Today's Meals</h3><p class="sub" style="margin:0">See who is eating Lunch and Dinner on the selected date.</p></div>${rulesBtn('today')}</div><label>Date</label><input type="date" id="dd" value="${I.today}" onchange="loadDay()"><div id="dr"><div class="empty">Loading...</div></div></div>`);
+  wrap(bar + `<div class="card"><div class="p-head"><div><h3>Today's Meals</h3><p class="sub" style="margin:0">See who is eating on the selected date.</p></div>${rulesBtn('today')}</div><label>Date</label><input type="date" id="dd" value="${I.today}" onchange="loadDay()"><div id="dr"><div class="empty">Loading...</div></div></div>`);
   loadDay();
 }
 
@@ -704,7 +643,7 @@ function loadDay() {
   call('daily', [dt]).then(d => { VC[k] = d; if (!hit) load(-1); if (ok()) drawDay(d); }).catch(e => { if (!hit) load(-1); err(e); });
 }
 
-// ---------- Member Category: Bazar & Duty (Bazar Entry / Duty Schedule / Activity Board) ----------
+// ---------- Member Category: Bazar & Duty ----------
 function dutyStatusInfo(d, today) {
   const start = d[2], end = d[3], totalDays = dayGap(start, end) + 1, daysDone = Number(d[4] || 0);
   if (daysDone > 0 && today >= start) return { state: 'done', badgeClass: 'pos', badgeText: 'Done', detail: `Bazar entered (${daysDone})` };
@@ -770,7 +709,7 @@ async function vMemberAcc() {
   return vReq(bar);
 }
 
-// ---------- Report & Final Settlement ----------
+// ---------- Clean Report with Clear Action Buttons ----------
 async function vRep() {
   let d; try { d = await rc('report', U, P, TOK); } catch (e) { return err(e); }
   d = applyCarryForwardToReport(d);
@@ -779,12 +718,12 @@ async function vRep() {
 
   if (!d.ok) {
     const settleCard = finalSettle ? renderFinalSettlementCard(finalSettle, ROLE === 'M' ? null : U) : '';
-    return wrap(`${settleCard}<div class="card empty"><h2>Mess Not Started</h2><p>Start a mess cycle or view past reports.</p></div>`);
+    return wrap(`${settleCard}<div class="card empty"><h2>Mess Not Started</h2><p>Start a mess cycle or view past reports.</p><button class="btn" onclick="go('${ROLE === 'M' ? 'info' : 'acc'}', '${ROLE === 'M' ? 'past' : 'past'}')">Open Past Reports</button></div>`);
   }
   NAMES = Object.keys(d.m);
 
   if (ROLE === 'M' && MGR_DETAIL_IDX !== null && NAMES[MGR_DETAIL_IDX] !== undefined) {
-    return wrap(`<button class="btn sec sm no-print" style="margin-bottom:10px" onclick="MGR_DETAIL_IDX=null;vRep()">← Back to Report</button>` + detail(MGR_DETAIL_IDX));
+    return wrap(`<div class="flex no-print" style="margin-bottom:10px"><button class="btn sec sm" onclick="MGR_DETAIL_IDX=null;vRep()">← Back to Report</button><button class="btn sm" onclick="share(${MGR_DETAIL_IDX})">Copy Summary</button></div>` + detail(MGR_DETAIL_IDX));
   }
 
   const isClosed = !!d.cfg.End || !!ME.messEnded;
@@ -805,7 +744,7 @@ async function vRep() {
       <div class="tile"><span>Total Deposits</span><b>${tk(d.td)}</b></div>
       <div class="tile"><span>Members</span><b>${d.cnt}</b></div>
     </div>
-    <div class="flex no-print" style="margin-top:10px">
+    <div class="flex no-print" style="margin-top:12px">
       <button class="btn sec" style="margin:0" onclick="downloadCurrentReportCSV()">⬇️ Download CSV</button>
       <button class="btn sec" style="margin:0" onclick="window.print()">🖨️ Print / PDF</button>
     </div>
@@ -815,7 +754,7 @@ async function vRep() {
     const myIdx = NAMES.indexOf(U) >= 0 ? NAMES.indexOf(U) : 0;
     const x = D.m[NAMES[myIdx]], isPos = x.bal >= 0, exp = x.mealCost + x.share;
     const mySummaryCard = `<div class="card">
-      <h3>My Summary</h3>
+      <h3>My Balance Summary</h3>
       <div class="banner ${isPos ? 'pos' : 'neg'}">
         <span>${isPos ? 'Receivable (+) · পাবেন' : 'Payable (−) · দিবেন'}</span>
         <b>${isPos ? '+' : '−'}${tk(Math.abs(x.bal))}</b>
@@ -828,7 +767,10 @@ async function vRep() {
         <div class="tile"><span>Deposits</span><b>${tk(x.dep)}</b></div>
         <div class="tile"><span>My Bazar</span><b>${tk(x.bazar)} (${x.bl.length}d)</b></div>
       </div>
-      <button class="btn" onclick="SHOW_MY_DETAIL=!SHOW_MY_DETAIL;vRep()">${SHOW_MY_DETAIL ? 'Hide Details' : 'View Details'}</button>
+      <div class="flex no-print" style="margin-top:12px">
+        <button class="btn" style="margin:0" onclick="SHOW_MY_DETAIL=!SHOW_MY_DETAIL;vRep()">${SHOW_MY_DETAIL ? 'Hide Statement' : 'Full Statement'}</button>
+        <button class="btn sec" style="margin:0" onclick="share(${myIdx})">Copy Summary</button>
+      </div>
     </div>`;
     wrap(finalCard + headerCard + mySummaryCard + (SHOW_MY_DETAIL ? detail(myIdx) : ''));
     return;
@@ -839,9 +781,12 @@ async function vRep() {
     <p class="sub">(+) Receivable · (−) Payable</p>
     ${NAMES.map((n, i) => {
       const x = d.m[n], p = x.bal >= 0;
-      return `<div class="row"><div><b>${esc(n)}</b><small>Meals: ${f(x.meals + x.guest)} · Bazar: ${tk(x.bazar)}</small></div><div style="display:flex;gap:6px;align-items:center"><span class="badge ${p ? 'pos' : 'neg'}">${p ? '+' : '−'}${tk(Math.abs(x.bal))}</span><button class="btn sm sec" onclick="MGR_DETAIL_IDX=${i};vRep()">Details</button></div></div>`;
+      return `<div class="row"><div><b>${esc(n)}</b><small>Meals: ${f(x.meals + x.guest)} · Bazar: ${tk(x.bazar)}</small></div><div style="display:flex;gap:6px;align-items:center"><span class="badge ${p ? 'pos' : 'neg'}">${p ? '+' : '−'}${tk(Math.abs(x.bal))}</span><button class="btn sm sec" onclick="MGR_DETAIL_IDX=${i};vRep()">Statement</button></div></div>`;
     }).join('') || '<div class="empty">No members</div>'}
-    ${!isClosed ? `<button class="btn red" onclick="closeMessNow()">End Mess & Clear Bazar/Notices</button>` : ''}
+    <div class="flex no-print" style="margin-top:12px">
+      ${!isClosed ? `<button class="btn red" style="margin:0" onclick="closeMessNow()">End Mess</button>` : ''}
+      <button class="btn sec" style="margin:0" onclick="MGR_INFO_SUB='past';go('info')">Past Reports</button>
+    </div>
   </div>`;
 
   wrap(finalCard + headerCard + preCloseCard);
@@ -860,7 +805,7 @@ function renderFinalSettlementCard(snap, onlyMember) {
         return `<tr><td><b>${esc(name)}</b></td><td>${f(Number(m.meals || 0) + Number(m.guest || 0))}</td><td>${tk(exp)}</td><td>${tk(cred)}</td><td><span class="badge ${isPos ? 'pos' : 'neg'}">${isPos ? '+' : '−'}${tk(Math.abs(Number(m.bal || 0)))}</span></td></tr>`;
       }).join('')}
     </table></div>
-    <div class="flex no-print" style="margin-top:10px">
+    <div class="flex no-print" style="margin-top:12px">
       <button class="btn" style="margin:0" onclick="downloadSettlementCSV(window._lastRenderedSnap, ${onlyMember ? `'${esc(onlyMember)}'` : 'null'})">⬇️ Download CSV</button>
       <button class="btn sec" style="margin:0" onclick="window.print()">🖨️ Print / PDF</button>
     </div>
@@ -877,8 +822,8 @@ async function vPast(bar = '') {
   const visibleKeys = ROLE === 'M' ? mKeys : (curSnap.members[U] ? [U] : mKeys);
 
   wrap(`${bar}<div class="card">
-    <h3>Select Past Cycle</h3>
-    <div class="optbar">${list.map((s, idx) => `<button class="optbtn ${idx === SELECTED_PAST_IDX ? 'on' : ''}" onclick="SELECTED_PAST_IDX=${idx};vPast('${esc(bar).replace(/'/g, "\\'")}')">${fmt(s.periodStart)} – ${fmt(s.periodEnd)}</button>`).join('')}</div>
+    <h3>Past Cycles</h3>
+    <div class="optbar">${list.map((s, idx) => `<button class="optbtn ${idx === SELECTED_PAST_IDX ? 'on' : ''}" onclick="SELECTED_PAST_IDX=${idx};vPast()">${fmt(s.periodStart)} – ${fmt(s.periodEnd)}</button>`).join('')}</div>
   </div>
   <div class="card">
     <div class="p-head"><div><h3>${fmt(curSnap.periodStart)} – ${fmt(curSnap.periodEnd)}</h3><p class="sub" style="margin:0">Closed ${fmt(curSnap.closedAt)} · ${curSnap.days}d</p></div><span class="badge gray">Archived</span></div>
@@ -891,7 +836,7 @@ async function vPast(bar = '') {
     <div class="rep-sec"><h4>Balances (+ / −)</h4><div class="table-wrap"><table><tr><th>Member</th><th>Meals</th><th>Expense</th><th>Balance</th></tr>
       ${visibleKeys.map(n => { const x = curSnap.members[n], p = Number(x.bal || 0) >= 0; return `<tr><td><b>${esc(n)}</b></td><td>${f(Number(x.meals || 0) + Number(x.guest || 0))}</td><td>${tk(Number(x.mealCost || 0) + Number(x.share || 0))}</td><td><span class="badge ${p ? 'pos' : 'neg'}">${p ? '+' : '−'}${tk(Math.abs(Number(x.bal || 0)))}</span></td></tr>`; }).join('')}
     </table></div></div>
-    <div class="flex no-print" style="margin-top:10px">
+    <div class="flex no-print" style="margin-top:12px">
       <button class="btn" style="margin:0" onclick="downloadSettlementCSV(window._curPastSnap, ${ROLE === 'M' ? 'null' : `'${esc(U)}'`})">⬇️ Download CSV</button>
       <button class="btn sec" style="margin:0" onclick="window.print()">🖨️ Print / PDF</button>
     </div>
@@ -917,7 +862,7 @@ function detail(i) {
       <tr><td><b>Final Balance</b></td><td><b>${p ? '+' : '−'}${tk(Math.abs(x.bal))}</b></td></tr>
     </table></div></div>
     <div class="rep-sec"><h4>Bazar Log (${x.bl.length}d)</h4>${x.bl.length ? `<div class="table-wrap"><table><tr><th>Date</th><th>Items</th><th>Amount</th></tr>${x.bl.map(r => `<tr><td>${fmt(r[0])}</td><td>${esc(r[2]) || '-'}</td><td>${tk(r[1])}</td></tr>`).join('')}</table></div>` : '<div class="empty">No bazar entries</div>'}</div>
-    <div class="flex no-print" style="margin-top:12px"><button class="btn" style="margin:0" onclick="share(${i})">Copy Summary</button><button class="btn sec" style="margin:0" onclick="downloadCurrentReportCSV()">⬇️ CSV</button></div>
+    <div class="flex no-print" style="margin-top:12px"><button class="btn" style="margin:0" onclick="share(${i})">Copy Summary</button><button class="btn sec" style="margin:0" onclick="downloadCurrentReportCSV()">⬇️ CSV</button><button class="btn sec" style="margin:0" onclick="window.print()">🖨️ PDF</button></div>
   </div>`;
 }
 
@@ -1033,7 +978,7 @@ function setMemberGraceDays(memberName) {
 
 function vNC() {
   const m = window._ncMode || 'nt';
-  const bar = `<div class="card"><h2>Notices & Cycle</h2><div class="optbar">${[['nt', 'Notices'], ['mo', 'Mess Closure'], ['set', 'Cycle & Cutoffs']].map(x => `<button class="optbtn ${m === x[0] ? 'on' : ''}" onclick="window._ncMode='${x[0]}';vNC()">${x[1]}</button>`).join('')}</div></div>`;
+  const bar = `<div class="card"><h2>Notices & Cycle</h2><div class="optbar">${[['nt', 'Notices'], ['mo', 'Mess Closure'], ['set', 'Cycle & Reset']].map(x => `<button class="optbtn ${m === x[0] ? 'on' : ''}" onclick="window._ncMode='${x[0]}';vNC()">${x[1]}</button>`).join('')}</div></div>`;
   if (m === 'set') return vSet(bar);
   return vAnn(bar, m);
 }
@@ -1097,6 +1042,7 @@ async function vBill(bar = '') {
 }
 const svBill = n => M('bills', {list: Array.from({length: n}, (_, i) => [$('#bn' + i).value.trim(), $('#ba' + i).value])}).then(() => toast('Bills saved')).catch(err);
 
+// ---------- Settings: Normal New Month + PIN-Protected Complete Fresh Reset ----------
 async function vSet(bar = '') {
   let l; try { l = await M('lists'); } catch (e) { return err(e); }
   const c = l.cfg, k = l.rules;
@@ -1106,17 +1052,42 @@ async function vSet(bar = '') {
     <input type="hidden" id="cl" value="${k.lunch}">
     <button class="btn" onclick="svCuts()">Save Cutoffs</button>
   </div>
+
   <div class="card"><h3>Mess Cycle</h3>
     <div class="tiles"><div class="tile"><span>Start</span><b style="font-size:14px">${c.Start ? fmt(c.Start) : 'Not started'}</b></div><div class="tile"><span>End</span><b style="font-size:14px">${c.End ? fmt(c.End) : 'Running'}</b></div></div>
     <label>Start Date</label><input type="date" id="mstart" value="${I.today}"><button class="btn" onclick="mm('start','mstart')">Start Mess</button>
     <label>End Date</label><input type="date" id="mend" value="${I.today}"><button class="btn red" onclick="closeMessNow('mend')">End Mess & Clear Bazar/Notices</button>
   </div>
-  <div class="card"><h3>New Month & PIN</h3>
-    <button class="btn sec" onclick="nm()">Archive & Start New Month</button>
-    <button class="btn sec" onclick="M('sheets').then(()=>toast('Synced')).catch(err)">Sync Sheets</button>
-    <label>New Manager PIN</label><input id="mpin" maxlength="4" inputmode="numeric" placeholder="4 digits">
-    <button class="btn" onclick="cp()">Change PIN</button>
+
+  <div class="card"><h3>Start New Month (Carry Forward)</h3>
+    <p class="sub">Archives current month, carries (+/−) balances forward, and starts next month's meals normally.<span class="bn-note">সাধারণ নতুন মাস: আগের মাসের হিসাব আর্কাইভ করে (+/−) ব্যালেন্স রেখে পরের মাসের মিল শুরু হবে।</span></p>
+    <button class="btn sec" onclick="nm()">Start New Month</button>
+    <label>Change Manager PIN</label><input id="mpin" maxlength="4" inputmode="numeric" placeholder="New 4-digit PIN">
+    <button class="btn" onclick="cp()">Update PIN</button>
+
+    <div class="danger-box">
+      <h4 style="margin:0 0 4px;color:#991b1b">⚠️ Complete Fresh Reset (Wipe Everything)</h4>
+      <p class="sub" style="margin:0 0 8px;color:#7f1d1d">Deletes ALL money/reports/archives AND member names, phones, PINs, and rules so you start from scratch. Enter your current Manager PIN to unlock.<span class="bn-note">একদম নতুন শুরু: সব টাকা, রিপোর্ট, মেম্বার নাম/নাম্বার/পিন এবং রুলস মুছে একদম শুরু থেকে চালু হবে। চালু করতে ম্যানেজারের বর্তমান পিন দিন।</span></p>
+      <label style="color:#991b1b">Enter Manager PIN to Confirm</label>
+      <input id="reset_pin_input" type="password" maxlength="4" inputmode="numeric" placeholder="Current Manager PIN">
+      <button class="btn red" onclick="doCompleteFreshReset()">🗑️ Wipe Everything & Start Fresh</button>
+    </div>
   </div>`);
+}
+
+async function doCompleteFreshReset() {
+  const pinInput = ($('#reset_pin_input') && $('#reset_pin_input').value) || '';
+  if (!/^\d{4}$/.test(pinInput)) return toast('Enter your 4-digit Manager PIN first', 1);
+  if (pinInput !== String(P)) return toast('Incorrect Manager PIN', 1);
+  if (!confirm('WARNING: This will erase ALL money records, reports, members, phones, PINs, and rules. Start completely from scratch?')) return;
+  try {
+    await M('factoryReset', { confirmPin: pinInput });
+    wipeAllLocalMessData();
+    toast('All data wiped. Starting fresh...');
+    setTimeout(() => location.reload(), 500);
+  } catch (e) {
+    err(e);
+  }
 }
 
 async function closeMessNow(dateInputId) {
@@ -1300,19 +1271,24 @@ function payReview() {
 const sendGenReq = () => { const note = $('#greq_txt').value.trim(); if (!note) return toast('Enter message', 1); run('request', U, P, 'general', {note}, TOK).then(() => { toast('Sent'); vMemberAcc(); }).catch(err); };
 const askGrace = () => run('request', U, P, 'grace', {}, TOK).then(() => { toast('Sent'); vMemberAcc(); }).catch(err);
 
-// ---------- Manager Requests ----------
+// ---------- Manager Requests (Approve / Reject Fixed) ----------
 async function vMgrReq() {
   try { RQ = await M('reqs'); } catch (e) { return err(e); }
   const pend = RQ.reqs.filter(x => x[8] === 'Pending'), done = RQ.reqs.filter(x => x[8] !== 'Pending').slice(0, 12);
   ME.pending = pend.length + RQ.signups.length; lastPend = ME.pending; setBell();
   wrap(`<div class="card"><h2>Requests</h2>${!pend.length && !RQ.signups.length ? '<div class="empty">No pending requests</div>' : ''}</div>
   ${RQ.signups.length ? `<div class="card"><h3>New Signups (${RQ.signups.length})</h3>${RQ.signups.map((s, i) => `<div class="row"><div><b>${esc(s.name)}</b><small>${esc(s.phone || '-')}</small></div><div style="display:flex;gap:6px"><button class="btn sm" onclick="rqSign(${i},'approve')">Approve</button><button class="btn sm red" onclick="rqSign(${i},'reject')">Reject</button></div></div>`).join('')}</div>` : ''}
-  ${pend.map(r => `<div class="card"><h3>${r[3] === 'pay' ? 'Advance: ' + esc(r[2]) + ' (' + tk(r[4]) + ')' : r[3] === 'grace' ? 'Grace: ' + esc(r[2]) : 'Request: ' + esc(r[2])}</h3>
+  ${pend.map(r => {
+    const rid = esc(r[0]);
+    return `<div class="card"><h3>${r[3] === 'pay' ? 'Advance: ' + esc(r[2]) + ' (' + tk(r[4]) + ')' : r[3] === 'grace' ? 'Grace: ' + esc(r[2]) : 'Request: ' + esc(r[2])}</h3>
     ${r[7] ? `<p class="sub">${esc(r[7])}</p>` : ''}
-    ${r[3] === 'pay' ? `<label>Approve Amount (৳)</label><input id="ra_${r[0]}" type="number" inputmode="decimal" value="${esc(r[4])}">` : r[3] === 'general' ? `<label>Reply (Optional)</label><input id="rr_${r[0]}">` : ''}
+    ${r[3] === 'pay' ? `<label>Approve Amount (৳)</label><input id="ra_${rid}" type="number" inputmode="decimal" value="${esc(r[4])}">` : r[3] === 'general' ? `<label>Reply (Optional)</label><input id="rr_${rid}">` : ''}
     <div class="flex" style="margin-top:10px">
-      ${r[3] === 'grace' ? `<button class="btn" style="margin:0" onclick="rqGrace('${r[0]}',1)">1 Day</button><button class="btn" style="margin:0" onclick="rqGrace('${r[0]}',2)">2 Days</button><button class="btn red" style="margin:0" onclick="rqGrace('${r[0]}',0)">Reject</button>` : `<button class="btn" style="margin:0" onclick="${r[3] === 'pay' ? `rqPay('${r[0]}',true)` : `rqGen('${r[0]}',true)`}">Approve</button><button class="btn red" style="margin:0" onclick="${r[3] === 'pay' ? `rqPay('${r[0]}',false)` : `rqGen('${r[0]}',false)`}">Reject</button>`}
-    </div></div>`).join('')}
+      ${r[3] === 'grace'
+        ? `<button class="btn" style="margin:0" onclick="rqGrace('${rid}',1)">Approve 1d</button><button class="btn" style="margin:0" onclick="rqGrace('${rid}',2)">Approve 2d</button><button class="btn red" style="margin:0" onclick="rqGrace('${rid}',0)">Reject</button>`
+        : `<button class="btn" style="margin:0" onclick="${r[3] === 'pay' ? `rqPay('${rid}',true)` : `rqGen('${rid}',true)`}">Approve</button><button class="btn red" style="margin:0" onclick="${r[3] === 'pay' ? `rqPay('${rid}',false)` : `rqGen('${rid}',false)`}">Reject</button>`}
+    </div></div>`;
+  }).join('')}
   ${done.length ? `<div class="card"><h3>Recent Decisions</h3>${done.map(r => `<div class="row"><div><b>${esc(r[2])}</b><small>${esc(r[9] || r[3])}</small></div><span class="badge ${badgeOf(r[8])}">${STL[r[8]]}</span></div>`).join('')}</div>` : ''}`);
 }
 
@@ -1320,18 +1296,35 @@ const rqSign = (i, a) => M(a, {name: RQ.signups[i].name}).then(async () => { toa
 const rqPay = (id, ok) => {
   let reason = '';
   if (!ok) { reason = prompt('Reason for rejection:'); if (reason === null) return; if (!reason.trim()) return toast('Reason required', 1); }
-  const rqRow = (RQ.reqs || []).find(x => x[0] === id);
-  M('decide', {id, ok, amount: ok ? $('#ra_' + id).value : 0, reason}).then(() => { if (ok && rqRow && rqRow[10]) addPaidAdv(String(rqRow[10])); toast('Done'); vMgrReq(); }).catch(err);
+  const amtEl = document.getElementById('ra_' + id);
+  const amtVal = amtEl ? Number(amtEl.value) : 0;
+  const rqRow = (RQ.reqs || []).find(x => String(x[0]) === String(id));
+  M('decide', {id, ok, amount: ok ? amtVal : 0, reason}).then(() => {
+    if (ok && rqRow && rqRow[10]) addPaidAdv(String(rqRow[10]));
+    VC = {};
+    toast(ok ? 'Approved' : 'Rejected');
+    vMgrReq();
+  }).catch(err);
 };
 const rqGrace = (id, n) => {
   let reason = '';
   if (!n) { reason = prompt('Reason for rejection:'); if (reason === null) return; if (!reason.trim()) return toast('Reason required', 1); }
-  M('decide', {id, ok: n > 0, days: n, reason}).then(() => { toast('Done'); vMgrReq(); }).catch(err);
+  M('decide', {id, ok: n > 0, days: n, reason}).then(() => {
+    VC = {};
+    toast(n ? `${n}d grace approved` : 'Rejected');
+    vMgrReq();
+  }).catch(err);
 };
 const rqGen = (id, ok) => {
   let reason = '';
   if (!ok) { reason = prompt('Reason for rejection:'); if (reason === null) return; if (!reason.trim()) return toast('Reason required', 1); }
-  M('decide', {id, ok, reply: ok ? $('#rr_' + id).value.trim() : '', reason}).then(() => { toast('Done'); vMgrReq(); }).catch(err);
+  const repEl = document.getElementById('rr_' + id);
+  const reply = ok && repEl ? repEl.value.trim() : '';
+  M('decide', {id, ok, reply, reason}).then(() => {
+    VC = {};
+    toast(ok ? 'Approved' : 'Rejected');
+    vMgrReq();
+  }).catch(err);
 };
 
 // ---------- Duty, Advance & Notices ----------
@@ -1360,7 +1353,7 @@ async function vDuty(bar = '') {
   const t = ME.today || I.today, l = ME.duties || [];
   let mgrCard = '';
   if (ROLE === 'M') {
-    mgrCard = `<div class="card"><div class="p-head"><div><h3>Assign Bazar Duty</h3><p class="sub" style="margin:0">Example: Select member and tap 3 Days.</p></div>${rulesBtn('duty')}</div>
+    mgrCard = `<div class="card"><div class="p-head"><div><h3>Assign Bazar Duty</h3><p class="sub" style="margin:0">Example: Select member and tap 3d.</p></div>${rulesBtn('duty')}</div>
       <label>Member</label><select id="dm" onchange="updateDutyHint()">${I.names.map(n => `<option>${esc(n)}</option>`).join('')}</select>
       <div class="chip-row">
         <button type="button" class="chip duty-chip" onclick="setDutyStartToday('${t}',1,this)">1d Today</button>
