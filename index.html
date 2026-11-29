@@ -140,27 +140,29 @@ label.chk{display:flex;gap:10px;align-items:center;font-weight:500;margin:8px 0;
 .detail-box div{margin-bottom:3px}
 .detail-box div:last-child{margin-bottom:0}
 
-.act-chart-card{background:#f8fafc;border:1px solid var(--b);border-radius:12px;padding:11px;margin:10px 0 12px}
-.act-chart-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-.act-chart-top b{font-size:13px;color:#0f172a}
-.act-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:#475569}
-.act-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
-.act-bar-row{margin-bottom:9px}
-.act-bar-row:last-child{margin-bottom:0}
-.act-bar-meta{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:12.5px;margin-bottom:4px;flex-wrap:wrap}
-.act-bar-meta span{color:#64748b;font-size:11.5px}
-.act-track{width:100%;height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden}
-.act-fill{height:100%;border-radius:999px}
-.act-fill.running{background:#16a34a}
-.act-fill.upcoming{background:#0284c7}
-.act-fill.done{background:#94a3b8}
+/* Clean, Minimal Graph Styles (No Grid Clutter) */
+.graph-box{background:#f8fafc;border:1px solid var(--b);border-radius:12px;padding:12px;margin:10px 0 12px}
+.graph-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.graph-head b{font-size:13.5px;color:#0f172a}
+.graph-item{margin-bottom:11px}
+.graph-item:last-child{margin-bottom:0}
+.graph-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin-bottom:4px;flex-wrap:wrap}
+.graph-meta{font-size:12px;color:#475569;font-weight:600}
+.graph-track{width:100%;height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+.graph-fill{height:100%;border-radius:999px;transition:width .25s ease}
+.graph-fill.top{background:#0f766e}
+.graph-fill.mid{background:#0284c7}
+.graph-fill.low{background:#64748b}
+.graph-sub{font-size:11.5px;color:#64748b;margin-top:3px}
 
-.duty-card{border:1px solid var(--b);border-radius:11px;padding:11px;margin-bottom:8px;background:#fff}
+.duty-card{border:1px solid var(--b);border-radius:12px;padding:11px 12px;margin-bottom:8px;background:#fff}
 .duty-card:last-child{margin-bottom:0}
 .duty-card.me{background:#f0fdfa;border-color:#99f6e4}
+.duty-card.done-card{background:#f8fafc;border-color:#cbd5e1}
+.duty-card.next-card{background:#eff6ff;border-color:#bfdbfe}
 .duty-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
-.duty-card-dates{font-size:12.5px;color:#475569;margin-top:3px}
-.duty-card-sub{font-size:12px;color:#64748b;margin-top:2px}
+.duty-card-dates{font-size:12.5px;color:#334155;margin-top:3px;font-weight:500}
+.duty-card-sub{font-size:12px;color:#64748b;margin-top:3px}
 
 @media print{#tabs,.bar,button,#toast,#al,#modal,.no-print{display:none!important}.card{box-shadow:none;border:1px solid #cbd5e1}}
 </style></head><body>
@@ -264,9 +266,9 @@ function setSavedBanner(titleEn, titleBn, detail) {
 }
 const consumeSavedBanner = () => LAST_SAVED_BANNER || '';
 
-let U, P, TOK, ROLE, I, NAMES = [], D, LM, ME = {duties: [], nt: [], mo: [], adv: [], mine: [], mgrReqs: [], myFines: []};
+let U, P, TOK, ROLE, I, NAMES = [], D, LM, ME = {duties: [], bazarStats: [], nt: [], mo: [], adv: [], mine: [], mgrReqs: [], myFines: []};
 let VC = {}, CUR = '', PRE = null, MIDS = [], RQ = {reqs: [], signups: []};
-let MEAL_SUB = 'today', BAZ_SUB = 'entry', ACC_SUB = 'req', ENT_MODE = 'dep', DB_MODE = 'duty', MGR_INFO_SUB = 'mem', SHOW_MY_DETAIL = false, MGR_DETAIL_IDX = null, SEL_MEM_IDX = 0, SELECTED_PAST_IDX = 0;
+let MEAL_SUB = 'today', BAZ_SUB = 'act', ACC_SUB = 'req', ENT_MODE = 'dep', DB_MODE = 'duty', MGR_INFO_SUB = 'mem', SHOW_MY_DETAIL = false, MGR_DETAIL_IDX = null, SEL_MEM_IDX = 0, SELECTED_PAST_IDX = 0;
 
 const ARCH_KEY = 'mess_archived_cycles_v1';
 const CF_KEY = 'mess_carry_balances_v1';
@@ -275,8 +277,6 @@ const FINAL_SETTLE_KEY = 'mess_final_settlement_v1';
 
 const getArchived = () => { try { return JSON.parse(localStorage.getItem(ARCH_KEY) || '[]'); } catch (e) { return []; } };
 const saveArchived = list => { try { localStorage.setItem(ARCH_KEY, JSON.stringify(list.slice(0, 30))); } catch (e) {} };
-const getCarryMap = () => { try { return JSON.parse(localStorage.getItem(CF_KEY) || '{}'); } catch (e) { return {}; } };
-const saveCarryMap = map => { try { localStorage.setItem(CF_KEY, JSON.stringify(map || {})); } catch (e) {} };
 const getExtraContacts = () => { try { return JSON.parse(localStorage.getItem(EXTRA_CONT_KEY) || '[]'); } catch (e) { return []; } };
 const saveExtraContacts = list => { try { localStorage.setItem(EXTRA_CONT_KEY, JSON.stringify(list || [])); } catch (e) {} };
 const getFinalSettle = () => { try { return JSON.parse(localStorage.getItem(FINAL_SETTLE_KEY) || 'null'); } catch (e) { return null; } };
@@ -310,7 +310,6 @@ function wipeAllLocalMessData() {
   VC = {}; D = null; LM = null;
 }
 
-// Keep report true to server data so mobile and laptop never disagree on carry-forward due
 function applyCarryForwardToReport(repData) {
   return repData;
 }
@@ -533,12 +532,12 @@ const PAGE_RULES = {
     body: () => `<div>
       • <b>Meal Rate:</b> Total Bazar ÷ Total Meals (Regular + Guest).<br>
       • <b>Fixed Bills + Fines:</b> Added to member expense.<br>
-      • <b>Advance / Deposit:</b> Increases your balance (+); if previous month had no due/advance, no extra due is added. Advance submitted after meals reduces payable (−) or adds to receivable (+).<br>
+      • <b>Advance / Deposit:</b> Increases your balance (+); if previous month had no due/advance, no extra due is added.<br>
       <span class="bn-sub"><b>সহজ হিসাব:</b> আগের মাসে বকেয়া না থাকলে নতুন অ্যাডভান্স/ডিপোজিট আপনার ব্যালেন্সে যোগ হবে, নেগেটিভ হবে না। (+) মানে পাবেন, (−) মানে দিবেন।</span>
     </div>`
   },
   bazar: { title: 'Bazar Rules / বাজারের নিয়ম', body: () => `<div>• Enter date, amount (৳), and items.<br><span class="bn-sub">বাজার এন্ট্রি দিলে আপনার বাজার ডিউটির নোটিশ অটো চলে যাবে।</span></div>` },
-  duty: { title: 'Duty Rules / ডিউটির নিয়ম', body: () => `<div>• Assigned members buy bazar during their scheduled dates.<br><span class="bn-sub">মেস শেষ হলে সব বাজার শিডিউল ও নোটিশ মুছে যাবে।</span></div>` },
+  duty: { title: 'Duty Rules / ডিউটির নিয়ম', body: () => `<div>• Assigned duties show entry counts, while unassigned member bazars also appear in Activity.<br><span class="bn-sub">অ্যাসাইন করা ডিউটির বাজার এন্ট্রি গোনা হয় এবং আন-অ্যাসাইনড মেম্বার বাজার করলে তাও অ্যাক্টিভিটিতে দেখা যায়।</span></div>` },
   req: { title: 'Advance & Freeze Rules / অ্যাডভান্স ও ফ্রিজ নিয়ম', body: () => `<div>• Advance submitted after running meals adds to your credit balance and reduces (−) payable.<br><span class="bn-sub">মিল চলার পর অ্যাডভান্স দিলে সেটি (−) হবে না; আপনার ব্যালেন্সে জমা হয়ে বকেয়া কমাবে।</span></div>` },
   guest: { title: 'Guest Meal Rules / গেস্ট মিলের নিয়ম', body: () => ruleBoxContent() },
   today: { title: 'Daily Meal List / দৈনিক মিল তালিকা', body: () => `<div>• Shows active Lunch & Dinner members plus guests.<br><span class="bn-sub">নির্বাচিত তারিখের লাঞ্চ ও ডিনারে কারা খাচ্ছেন তা দেখা যায়।</span></div>` }
@@ -692,30 +691,41 @@ function loadDay() {
   call('daily', [dt]).then(d => { VC[k] = d; if (!hit) load(-1); if (ok()) drawDay(d); }).catch(e => { if (!hit) load(-1); err(e); });
 }
 
-// ---------- Member Category: Bazar & Duty ----------
+// ---------- Bazar Duty, Status ("কার বাজার শেষ / কার পালা সামনে") & Visual Graph ----------
 function dutyStatusInfo(d, today) {
-  const start = d[2], end = d[3], totalDays = dayGap(start, end) + 1, daysDone = Number(d[4] || 0);
-  if (daysDone > 0 && today >= start) return { state: 'done', badgeClass: 'pos', badgeText: 'Done', detail: `Bazar entered (${daysDone})` };
-  if (today < start) {
-    const left = dayGap(today, start);
-    return { state: 'upcoming', badgeClass: left <= 2 ? 'warn' : 'info', badgeText: left === 1 ? 'Tomorrow' : `In ${left}d`, detail: `Starts in ${left} day(s) · ${totalDays}d` };
+  const start = d[2], end = d[3], totalDays = dayGap(start, end) + 1;
+  const daysDone = Number(d[4] || 0), amtDone = Number(d[6] || 0);
+  if (today > end) {
+    return {
+      group: 'done',
+      cardClass: 'done-card',
+      badgeClass: 'gray',
+      badgeText: 'Done · শেষ',
+      detail: `Entries: ${daysDone} · Spent: ${tk(amtDone)} · Finished ${fmt(end)}`
+    };
   }
   if (today >= start && today <= end) {
-    const rem = dayGap(today, end), done = dayGap(start, today) + 1;
-    return { state: 'running', badgeClass: 'pos', badgeText: rem === 0 ? 'Last Day' : `${rem}d Left`, detail: `Day ${done}/${totalDays} · ${rem === 0 ? 'Ends today' : rem + 'd left'}` };
+    const rem = dayGap(today, end), doneDay = dayGap(start, today) + 1;
+    return {
+      group: 'running',
+      cardClass: '',
+      badgeClass: 'pos',
+      badgeText: rem === 0 ? 'Running · Last Day' : `Running · ${rem}d Left`,
+      detail: `Day ${doneDay}/${totalDays} · Entries: ${daysDone} · Spent: ${tk(amtDone)}`
+    };
   }
-  return { state: 'done', badgeClass: 'gray', badgeText: 'Completed', detail: `Completed (${totalDays}d)` };
-}
-
-function dutyProgressPct(d, today, state) {
-  const total = Math.max(1, dayGap(d[2], d[3]) + 1);
-  if (state === 'done') return 100;
-  if (state === 'upcoming') return 15;
-  return Math.round((Math.min(total, Math.max(1, dayGap(d[2], today) + 1)) / total) * 100);
+  const left = dayGap(today, start);
+  return {
+    group: 'upcoming',
+    cardClass: 'next-card',
+    badgeClass: left <= 2 ? 'warn' : 'info',
+    badgeText: left === 1 ? 'Next · Tomorrow' : `Upcoming · In ${left}d`,
+    detail: `Turn starts ${fmt(start)} (${totalDays}d) · Entries so far: ${daysDone}`
+  };
 }
 
 async function vBazarCat() {
-  const bar = `<div class="card"><h2>Bazar & Duty</h2><div class="optbar">${[['entry', 'Bazar Entry'], ['duty', 'Duty Schedule'], ['act', 'Activity Board']].map(x => `<button class="optbtn ${BAZ_SUB === x[0] ? 'on' : ''}" onclick="BAZ_SUB='${x[0]}';vBazarCat()">${x[1]}</button>`).join('')}</div></div>`;
+  const bar = `<div class="card"><h2>Bazar & Duty</h2><div class="optbar">${[['act', 'Activity & Graph'], ['duty', 'Duty Schedule'], ['entry', 'Bazar Entry']].map(x => `<button class="optbtn ${BAZ_SUB === x[0] ? 'on' : ''}" onclick="BAZ_SUB='${x[0]}';vBazarCat()">${x[1]}</button>`).join('')}</div></div>`;
   if (BAZ_SUB === 'entry') return form('baz', bar, false, 'bazar');
   if (BAZ_SUB === 'duty') return vDuty(bar);
   return vAct(bar);
@@ -727,28 +737,67 @@ async function vAct(bar = '') {
   if (ME.messEnded || !I.start || I.end) {
     return wrap(`${bar}<div class="card empty"><h3>Activity Board</h3><p>Mess cycle has ended. Bazar schedules and notices are cleared; only money accounts remain.<span class="bn-note">মেস শেষ হওয়ায় বাজার শিডিউল ও নোটিশ মুছে গেছে; শুধু টাকার হিসাব বাকি আছে।</span></p><button class="btn" onclick="go('rep')">View Report</button></div>`);
   }
-  const t = ME.today || I.today, duties = (ME.duties || []).slice().sort((a, b) => a[2] < b[2] ? -1 : 1);
-  const running = duties.filter(d => dutyStatusInfo(d, t).state === 'running');
-  const upcoming = duties.filter(d => dutyStatusInfo(d, t).state === 'upcoming');
-  const completed = duties.filter(d => dutyStatusInfo(d, t).state === 'done');
-  const maxSpan = duties.reduce((mx, d) => Math.max(mx, dayGap(d[2], d[3]) + 1), 1);
 
-  const chartRows = duties.slice(0, 8).map(d => {
-    const st = dutyStatusInfo(d, t), span = dayGap(d[2], d[3]) + 1;
-    const w = st.state === 'running' ? dutyProgressPct(d, t, st.state) : Math.max(18, Math.min(100, Math.round((span / maxSpan) * 100)));
-    return `<div class="act-bar-row"><div class="act-bar-meta"><b>${esc(d[1])}${d[1] === U ? ' (You)' : ''}</b><span>${esc(fmt(d[2]) + '–' + fmt(d[3]) + ' · ' + st.badgeText)}</span></div><div class="act-track"><div class="act-fill ${st.state}" style="width:${w}%"></div></div></div>`;
+  const t = ME.today || I.today;
+  const duties = (ME.duties || []).slice().sort((a, b) => a[2] < b[2] ? -1 : 1);
+  const stats = (ME.bazarStats || []).slice().sort((a, b) => Number(b.amount || 0) - Number(a.amount || 0));
+  const maxAmt = stats.reduce((mx, s) => Math.max(mx, Number(s.amount || 0)), 0) || 1;
+
+  const running = duties.filter(d => dutyStatusInfo(d, t).group === 'running');
+  const upcoming = duties.filter(d => dutyStatusInfo(d, t).group === 'upcoming');
+  const doneDuties = duties.filter(d => dutyStatusInfo(d, t).group === 'done');
+  const unassignedWithBazar = stats.filter(s => !s.assignedDuty && Number(s.totalEntries || 0) > 0);
+
+  const graphHtml = stats.map((s, idx) => {
+    const amt = Number(s.amount || 0);
+    const pct = amt > 0 ? Math.max(8, Math.round((amt / maxAmt) * 100)) : 0;
+    const tone = idx === 0 && amt > 0 ? 'top' : (amt > 0 ? 'mid' : 'low');
+    const tag = s.assignedDuty ? 'Assigned Duty' : (s.totalEntries > 0 ? 'Unassigned Bazar' : 'No Bazar Yet');
+    return `<div class="graph-item">
+      <div class="graph-top">
+        <b>${esc(s.name)}${s.name === U ? ' (You)' : ''} <span class="badge ${s.assignedDuty ? 'info' : (s.totalEntries > 0 ? 'warn' : 'gray')}" style="margin-left:4px">${tag}</span></b>
+        <span class="graph-meta">${tk(amt)} · ${s.days}d · ${s.totalEntries} entry</span>
+      </div>
+      <div class="graph-track"><div class="graph-fill ${tone}" style="width:${pct}%"></div></div>
+      <div class="graph-sub">Assigned entries: ${s.assignedEntries} · Unassigned entries: ${s.extraEntries}</div>
+    </div>`;
   }).join('');
 
-  const cardItem = (d, st) => `<div class="duty-card ${d[1] === U ? 'me' : ''}"><div class="duty-card-top"><div><b>${esc(d[1])}${d[1] === U ? ' (You)' : ''}</b><div class="duty-card-dates">${fmt(d[2])} → ${fmt(d[3])}</div></div><span class="badge ${st.badgeClass}">${st.badgeText}</span></div><div class="duty-card-sub">${esc(st.detail)}</div></div>`;
+  const cardItem = d => {
+    const st = dutyStatusInfo(d, t);
+    return `<div class="duty-card ${d[1] === U ? 'me' : ''} ${st.cardClass}">
+      <div class="duty-card-top">
+        <div><b>${esc(d[1])}${d[1] === U ? ' (You)' : ''}</b><div class="duty-card-dates">${fmt(d[2])} → ${fmt(d[3])}</div></div>
+        <span class="badge ${st.badgeClass}">${st.badgeText}</span>
+      </div>
+      <div class="duty-card-sub">${esc(st.detail)}</div>
+    </div>`;
+  };
 
-  wrap(`${bar}<div class="card">
-    <div class="p-head"><div><h3>Activity Board</h3><p class="sub" style="margin:0">Active bazar, upcoming dates, and completed duties.</p></div>${rulesBtn('duty')}</div>
-    <div class="tiles" style="margin-bottom:10px"><div class="tile"><span>Running</span><b>${running.length}</b></div><div class="tile"><span>Upcoming</span><b>${upcoming.length}</b></div></div>
-    ${duties.length ? `<div class="act-chart-card"><div class="act-chart-top"><b>Bazar Timeline</b><div class="act-legend"><span><i style="background:#16a34a"></i>Running</span><span><i style="background:#0284c7"></i>Upcoming</span><span><i style="background:#94a3b8"></i>Done</span></div></div>${chartRows}</div>` : ''}
-    <h3>Running</h3>${running.length ? running.map(d => cardItem(d, dutyStatusInfo(d, t))).join('') : '<div class="empty">None running today</div>'}
+  wrap(`${bar}
+  <div class="card">
+    <div class="p-head"><div><h3>Bazar Comparison (টাকা ও দিন)</h3><p class="sub" style="margin:0">Who spent more, for how many days, and entry count.<span class="bn-note">কে কত টাকার বাজার করেছেন, কয়দিন করেছেন এবং কয়টি এন্ট্রি দিয়েছেন তার সহজ চিত্র।</span></p></div>${rulesBtn('duty')}</div>
+    <div class="graph-box">
+      <div class="graph-head"><b>Amount & Days Bar</b><span style="font-size:12px;color:#64748b">Highest = 100%</span></div>
+      ${graphHtml || '<div class="empty">No bazar data yet</div>'}
+    </div>
+    ${unassignedWithBazar.length ? `<div class="alert info" style="margin-top:8px"><div><b>Unassigned Member Bazar (ডিউটি ছাড়া বাজার):</b> ${unassignedWithBazar.map(u => `${esc(u.name)} (${tk(u.amount)}, ${u.days}d, ${u.totalEntries} entry)`).join(' · ')}<span class="bn-sub">যাদের বাজার ডিউটি অ্যাসাইন করা হয়নি কিন্তু তারা বাজার করেছেন, তাদের হিসাবও এখানে যুক্ত হয়েছে।</span></div></div>` : ''}
   </div>
-  <div class="card"><h3>Upcoming</h3>${upcoming.length ? upcoming.map(d => cardItem(d, dutyStatusInfo(d, t))).join('') : '<div class="empty">None upcoming</div>'}</div>
-  <div class="card"><h3>Completed</h3>${completed.length ? completed.slice().reverse().map(d => cardItem(d, dutyStatusInfo(d, t))).join('') : '<div class="empty">None completed</div>'}</div>`);
+
+  <div class="card">
+    <h3>Running Now (চলছে)</h3>
+    ${running.length ? running.map(cardItem).join('') : '<div class="empty">No active bazar duty today</div>'}
+  </div>
+
+  <div class="card">
+    <h3>Upcoming Turns (কার পালা সামনে)</h3>
+    ${upcoming.length ? upcoming.map(cardItem).join('') : '<div class="empty">No upcoming turns scheduled</div>'}
+  </div>
+
+  <div class="card">
+    <h3>Completed Turns (কার বাজার শেষ)</h3>
+    ${doneDuties.length ? doneDuties.slice().reverse().map(cardItem).join('') : '<div class="empty">No completed turns yet</div>'}
+  </div>`);
 }
 
 // ---------- Member Category: Requests & Past Reports ----------
@@ -1129,7 +1178,7 @@ async function vBill(bar = '') {
 }
 const svBill = n => M('bills', {list: Array.from({length: n}, (_, i) => [$('#bn' + i).value.trim(), $('#ba' + i).value])}).then(() => toast('Bills saved')).catch(err);
 
-// ---------- Settings: Normal New Month + Reset Keeping Members + Complete Fresh Reset ----------
+// ---------- Settings ----------
 async function vSet(bar = '') {
   let l; try { l = await M('lists'); } catch (e) { return err(e); }
   const c = l.cfg, k = l.rules;
@@ -1320,7 +1369,7 @@ function notices() {
 
   (ME.duties || []).filter(d => d[1] === U && d[3] >= t && Number(d[4] || 0) === 0).forEach(d => {
     const st = dutyStatusInfo(d, t);
-    n.push({k: 'duty_' + d[0], lvl: st.state === 'running' || dayGap(t, d[2]) <= 1 ? 'red' : 'warn', html: `<b>Bazar Duty:</b> ${fmt(d[2])} to ${fmt(d[3])} (${esc(st.detail)})<span class="bn-sub">বাজার এন্ট্রি দিলে এই নোটিশ অটো চলে যাবে।</span>`});
+    n.push({k: 'duty_' + d[0], lvl: st.group === 'running' || dayGap(t, d[2]) <= 1 ? 'red' : 'warn', html: `<b>Bazar Duty:</b> ${fmt(d[2])} to ${fmt(d[3])} (${esc(st.detail)})<span class="bn-sub">বাজার এন্ট্রি দিলে এই নোটিশ অটো চলে যাবে।</span>`});
   });
 
   (ME.nt || []).forEach(x => { const nid = 'nt_' + x[0]; if (disSaved.indexOf(nid) < 0) n.push({k: nid, lvl: 'info', once: 1, dis: 1, persistDis: true, modal: true, html: `<b>Notice:</b> ${esc(x[1])}<span class="bn-sub">ম্যানেজারের নতুন নোটিশ।</span>`}); });
@@ -1377,7 +1426,7 @@ function showModal() {
 }
 function closeModal(goReq) { $('#modal').style.display = 'none'; if (MIDS.length) addSeen(MIDS); MIDS = []; if (goReq) go('req'); }
 
-// ---------- Member Requests (Includes After-Cutoff Guest Request) ----------
+// ---------- Member Requests ----------
 const badgeOf = s => s === 'Approved' ? 'pos' : s === 'Rejected' ? 'neg' : 'warn';
 async function vReq(bar = '') {
   let rep = null;
@@ -1467,7 +1516,7 @@ const askGrace = () => {
   }).catch(e => { SUBMITTING = false; err(e); });
 };
 
-// ---------- Manager Requests (Full Details + Mandatory Reason + Member Guest Confirmation) ----------
+// ---------- Manager Requests ----------
 function checkAdvanceAmountChange(rid, origAmt) {
   const el = document.getElementById('ra_' + rid);
   const box = document.getElementById('chg_reason_box_' + rid);
