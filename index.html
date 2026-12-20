@@ -1,1799 +1,275 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Mess Manager</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0D9488">
+<title>MessMate</title>
 <style>
-:root{--g:#0f766e;--g2:#115e59;--bg:#f1f5f9;--t:#0f172a;--m:#64748b;--b:#e2e8f0;--r:#dc2626;--ok:#16a34a;--info:#0284c7}
+:root{--p:#0D9488;--pd:#0B7A70;--bg:#F4F7F7;--c:#fff;--t:#14302E;--m:#5B706E;--b:#DCE6E5;--tint:#E3F4F1;--r:#DC2626;--w:#D97706}
+@media(prefers-color-scheme:dark){:root{--bg:#0F1A19;--c:#172524;--t:#E6F1EF;--m:#92A8A5;--b:#263836;--tint:#1B3431}}
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--t);-webkit-tap-highlight-color:transparent;line-height:1.45;font-size:15px}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 system-ui,-apple-system,"Segoe UI","Noto Sans Bengali",sans-serif}
+#app{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:70px}
+small{display:block;font-size:11px;font-weight:400;opacity:.8}
+.hd{background:var(--p);color:#fff;padding:18px 16px}
+.hd h1{margin:0;font-size:20px}
+.pad{padding:14px}
+.card{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+input,select{width:100%;padding:12px;border:1px solid var(--b);border-radius:10px;background:var(--c);color:var(--t);font:inherit;margin:4px 0 10px}
+label{font-size:13px;color:var(--m)}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:12px 14px;background:var(--p);color:#fff;font-weight:600;width:100%}
+button.s{background:var(--tint);color:var(--pd);width:auto;padding:8px 12px;font-size:13px}
+button.o{background:transparent;color:var(--p);border:1px solid var(--p)}
+button.d{background:transparent;color:var(--r);border:1px solid var(--r);width:auto;padding:8px 12px;font-size:13px}
+button:disabled{opacity:.6}
+.tabs{position:fixed;bottom:0;left:0;right:0;max-width:520px;margin:auto;display:flex;background:var(--c);border-top:1px solid var(--b)}
+.tabs button{background:none;color:var(--m);border-radius:0;font-size:13px;padding:10px 4px}
+.tabs button.on{color:var(--p)}
+.err{color:var(--r);font-size:13px;min-height:18px;margin-bottom:8px}
+.bd{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--tint);color:var(--pd)}
+.bd.w{background:#FEF3C7;color:#92400E}.bd.r{background:#FEE2E2;color:#991B1B}
+.big{font-size:26px;font-weight:700;letter-spacing:1px;color:var(--p)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.k{background:var(--tint);border-radius:10px;padding:10px}.k b{display:block;font-size:18px}.k span{font-size:12px;color:var(--m)}
+.sw{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.mut{color:var(--m);font-size:13px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,deleteDoc,collection,onSnapshot,writeBatch,serverTimestamp,query,where,limit,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-.bar{background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.bar b{font-size:17px;letter-spacing:-.2px;display:block}
-.bar small{opacity:.9;display:block;font-size:12px}
-.bar button{background:#ffffff24;color:#fff;border:0;border-radius:9px;min-height:40px;padding:7px 12px;font-size:13px;cursor:pointer;font-weight:600;white-space:nowrap}
-.bar .ic{position:relative;font-size:16px;padding:6px 10px}
-#bc{position:absolute;top:-5px;right:-5px;background:#dc2626;color:#fff;border-radius:10px;font:700 11px/1 system-ui;padding:3px 6px;font-style:normal}
+const app0=initializeApp({
+  apiKey:"AIzaSyAf2x5K8ZZInxMwTEo7VEVJX0Y6iffNbH8",
+  authDomain:"mess-app-3cf18.firebaseapp.com",
+  projectId:"mess-app-3cf18",
+  storageBucket:"mess-app-3cf18.firebasestorage.app",
+  messagingSenderId:"1033652861934",
+  appId:"1:1033652861934:web:8363f3520e6a152ad42cff"
+});
+const auth=getAuth(app0);
+const db=initializeFirestore(app0,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
 
-#load{display:none;position:fixed;inset:0;background:#0f172a66;backdrop-filter:blur(3px);z-index:60;align-items:center;justify-content:center;padding:16px}
-#load .box{background:#fff;border-radius:18px;padding:22px 24px;text-align:center;box-shadow:0 12px 38px #0004;width:100%;max-width:290px}
-#load .emo{font-size:40px;display:inline-block;animation:hop .55s ease-in-out infinite alternate}
-#load b{display:block;font-size:16px;margin-top:8px}
-#load .fun{display:block;color:var(--g);margin-top:4px;font-size:13px;font-weight:600}
-#load small{display:block;color:var(--m);margin-top:8px;font-size:12px}
-@keyframes hop{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+const $=s=>document.querySelector(s), A=$('#app');
+const S={pick:null,view:'boot',mode:'login',tab:'home',lang:localStorage.lang||'both',me:null,ms:[],cur:null,mess:null,members:[]};
+const L=(e,b)=>S.lang==='en'?e:`${e}<small>${b}</small>`;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mail=p=>p+'@mess.app';
+const okPhone=p=>/^01[3-9]\d{8}$/.test(p);
+const val=id=>($('#'+id)?.value||'').trim();
+const msg=t=>{const e=$('#err');if(e)e.textContent=t};
+const my=()=>S.ms.find(x=>x.id===S.cur);
+const isMgr=()=>{const m=my();return m&&m.role==='manager'&&m.status==='approved'};
+let unsubs=[],unMs=null,lastSt=null;
 
-.saved-big{background:#dcfce7;border:2px solid #16a34a;color:#14532d;border-radius:16px;padding:18px 16px;margin-bottom:12px;text-align:center}
-.saved-big .s-ico{font-size:32px;display:block;line-height:1.2}
-.saved-big b{display:block;font-size:18px;margin-top:4px}
-.saved-big .s-bn{display:block;font-size:14px;font-weight:600;margin-top:3px;color:#166534}
-.saved-big small{display:block;font-size:12.5px;margin-top:6px;opacity:.9}
+function errText(e){
+  const c=e.code||'';
+  if(c.includes('email-already-in-use'))return 'This mobile number is already registered. / এই নম্বর আগেই নিবন্ধিত।';
+  if(c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found'))return 'Wrong mobile number or password. / মোবাইল নম্বর বা পাসওয়ার্ড ভুল।';
+  if(c.includes('network'))return 'No internet connection. / ইন্টারনেট সংযোগ নেই।';
+  if(c.includes('permission'))return 'Not allowed. / অনুমতি নেই।';
+  if(c.includes('too-many'))return 'Too many attempts. Try later. / অনেকবার চেষ্টা হয়েছে, পরে চেষ্টা করুন।';
+  return 'Something went wrong. Try again. / কিছু একটা ভুল হয়েছে, আবার চেষ্টা করুন।';
+}
 
-#tabs{display:flex;gap:6px;overflow-x:auto;padding:9px 12px;background:#fff;border-bottom:1px solid var(--b);position:sticky;top:0;z-index:10;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-#tabs::-webkit-scrollbar{display:none}
-#tabs button{white-space:nowrap;border:1px solid var(--b);background:#f8fafc;color:#334155;border-radius:20px;min-height:40px;padding:7px 14px;font-size:13.5px;font-weight:600;cursor:pointer;flex:0 0 auto}
-#tabs button.on{background:var(--g);border-color:var(--g);color:#fff}
+onAuthStateChanged(auth,async u=>{
+  unMs&&unMs();unsubs.forEach(f=>f());unsubs=[];
+  if(!u){S.me=null;S.ms=[];S.view='auth';render();return}
+  try{const s=await getDoc(doc(db,'users',u.uid));S.me={uid:u.uid,...(s.data()||{})}}catch(e){S.me={uid:u.uid}}
+  S.view='home';render();
+  unMs=onSnapshot(collection(db,'users',u.uid,'memberships'),s=>{
+    S.ms=s.docs.map(d=>({id:d.id,...d.data()}));
+    const m=my();const st=m?m.status+m.role:null;
+    if(S.view==='mess'&&st!==lastSt){lastSt=st;subMess()}
+    if(S.view==='home'||S.view==='mess')render();
+  });
+});
 
-.wrap{max-width:640px;margin:0 auto;padding:10px 12px}
-.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 1px 3px #0f172a10;border:1px solid #e2e8f0}
-.p-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
-h2{margin:0 0 3px;font-size:17px;font-weight:700}
-h3{margin:0 0 8px;font-size:15px;font-weight:700}
-.sub{color:var(--m);font-size:13px;margin:0 0 10px}
-.bn-note{display:block;color:#475569;font-size:12px;margin-top:3px;font-weight:400}
+function subMess(){
+  unsubs.forEach(f=>f());unsubs=[];S.mess=null;S.members=[];
+  const m=my();if(!m||m.status!=='approved')return;
+  unsubs.push(onSnapshot(doc(db,'messes',S.cur),s=>{S.mess=s.data();if(S.view==='mess')render()}));
+  unsubs.push(onSnapshot(collection(db,'messes',S.cur,'members'),s=>{S.members=s.docs.map(d=>({id:d.id,...d.data()}));if(S.view==='mess')render()}));
+}
 
-.rules-btn{white-space:nowrap;border:1.5px solid #99f6e4;background:#f0fdfa;color:var(--g2);border-radius:9px;min-height:36px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;flex:0 0 auto}
+const hd=(t,sub='')=>`<div class="hd"><h1>${t}</h1>${sub?`<div style="font-size:13px;opacity:.9">${sub}</div>`:''}</div>`;
+const back=`<button class="o" data-a="go" data-v="home" style="margin-top:6px">${L('Back','ফিরে যান')}</button>`;
 
-.optbar{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.optbar::-webkit-scrollbar{display:none}
-.optbtn{flex:1;min-width:max-content;white-space:nowrap;border:1.5px solid #cbd5e1;background:#fff;color:#1e293b;border-radius:10px;min-height:40px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer}
-.optbtn.on{background:#f0fdfa;border-color:var(--g);color:var(--g2)}
-
-label{display:block;margin:11px 0 5px;font-size:13.5px;font-weight:600;color:#334155}
-.hint{font-weight:400;color:var(--m);font-size:12px;margin-top:2px}
-input,select,textarea{width:100%;min-height:46px;padding:10px 12px;font-size:16px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font-family:inherit;color:var(--t)}
-textarea{min-height:84px;resize:vertical}
-input:focus,select:focus,textarea:focus{outline:2px solid #5eead4;border-color:var(--g)}
-
-.btn{width:100%;min-height:46px;background:var(--g);color:#fff;border:0;border-radius:10px;padding:11px 14px;font-size:15px;font-weight:600;margin-top:10px;cursor:pointer}
-.btn:disabled{opacity:.55;cursor:not-allowed}
-.btn.sec{background:#e2e8f0;color:#1e293b}
-.btn.red{background:var(--r)}
-.btn.sm{width:auto;min-height:38px;padding:6px 12px;font-size:13px;margin:0}
-.link{background:none;border:0;color:var(--g);font-size:14px;margin-top:10px;width:100%;min-height:42px;padding:6px;cursor:pointer;font-weight:600}
-
-.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.tile{background:#f8fafc;border:1px solid var(--b);border-radius:11px;padding:10px 11px}
-.tile span{font-size:11.5px;color:var(--m);display:block}
-.tile b{display:block;font-size:17px;margin-top:2px;color:var(--t);word-break:break-word}
-
-.banner{border-radius:12px;padding:12px 14px;margin:10px 0;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.banner.pos{background:#dcfce7;color:#166534;border:1px solid #bbf7d0}
-.banner.neg{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
-.banner b{font-size:19px}
-
-.table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
-table{width:100%;border-collapse:collapse;font-size:13px;min-width:290px}
-td,th{padding:8px 6px;border-bottom:1px solid var(--b);text-align:left;vertical-align:middle}
-th{color:var(--m);font-weight:600;font-size:11.5px;background:#f8fafc}
-td:last-child,th:last-child{text-align:right}
-
-.row{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid var(--b);gap:8px;flex-wrap:wrap}
-.row:last-child{border:0}
-.row>div:first-child{flex:1;min-width:170px}
-.row small{color:var(--m);display:block;font-size:12px}
-
-.badge{border-radius:20px;padding:4px 9px;font-size:11.5px;font-weight:600;white-space:nowrap;display:inline-block}
-.badge.pos{background:#dcfce7;color:#166534}
-.badge.neg{background:#fee2e2;color:#991b1b}
-.badge.warn{background:#fef3c7;color:#92400e}
-.badge.gray{background:#f1f5f9;color:#475569}
-.badge.info{background:#e0f2fe;color:#075985}
-
-.flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.flex>*{flex:1;min-width:120px}
-.empty{text-align:center;color:var(--m);padding:20px 10px;font-size:14px}
-
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(80px);background:#0f172a;color:#fff;padding:10px 16px;border-radius:12px;font-size:13.5px;opacity:0;transition:.25s;z-index:70;max-width:92%;text-align:center;line-height:1.4}
-#toast.show{opacity:1;transform:translateX(-50%)}
-#toast.bad{background:var(--r)}
-.toast-bn{display:block;font-size:12px;opacity:.92;margin-top:2px}
-
-.alert{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;border-radius:12px;padding:11px 12px;margin-top:8px;font-size:13px;font-weight:500;line-height:1.4}
-.alert>div{flex:1;min-width:0}
-.alert.red{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
-.alert.warn{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
-.alert.info{background:#e0f2fe;color:#075985;border:1px solid #bae6fd}
-.alert.ok{background:#dcfce7;color:#166534;border:1px solid #bbf7d0}
-.alert a{text-decoration:underline;font-weight:700;cursor:pointer}
-.alert .x{background:none;border:0;font-size:20px;line-height:1;color:inherit;padding:0 2px;opacity:.75;cursor:pointer;flex:0 0 auto;min-height:28px;min-width:28px}
-.bn-sub{display:block;font-size:12px;color:inherit;opacity:.92;margin-top:4px;font-weight:400}
-
-#modal{display:none;position:fixed;inset:0;background:#0f172a8c;z-index:40;align-items:center;justify-content:center;padding:14px}
-#mbox{background:#fff;border-radius:16px;padding:16px;width:100%;max-width:440px;max-height:85vh;overflow:auto;box-shadow:0 10px 40px #0004}
-
-label.chk{display:flex;gap:10px;align-items:center;font-weight:500;margin:8px 0;font-size:14px;min-height:38px}
-.chk input{width:auto;min-height:20px;transform:scale(1.15)}
-
-.call-btn{display:inline-flex;align-items:center;gap:4px;background:var(--g);color:#fff;text-decoration:none;min-height:36px;padding:6px 12px;border-radius:8px;font-size:12.5px;font-weight:600;white-space:nowrap}
-
-.rep-sec{margin-top:12px;border:1px solid var(--b);border-radius:10px;overflow:hidden}
-.rep-sec h4{margin:0;padding:8px 11px;background:#f8fafc;font-size:13px;color:#334155;border-bottom:1px solid var(--b)}
-
-.meal-box{background:#f8fafc;border:1px solid var(--b);border-radius:11px;padding:11px;margin-top:10px}
-.meal-box h4{margin:0 0 8px;font-size:13.5px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-
-.chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.chip{border:1px solid #cbd5e1;background:#f8fafc;color:#1e293b;border-radius:8px;min-height:38px;padding:6px 11px;font-size:12.5px;font-weight:600;cursor:pointer}
-.chip.on{background:#f0fdfa;border-color:var(--g);color:var(--g2)}
-
-.mem-roster{border:1px solid var(--b);border-radius:12px;overflow:hidden;margin-top:8px}
-.mem-roster-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--b);background:#fff;cursor:pointer;flex-wrap:wrap}
-.mem-roster-row:last-child{border-bottom:0}
-.mem-roster-row.sel{background:#f0fdfa;border-left:4px solid var(--g)}
-.mem-roster-row small{display:block;color:var(--m);font-size:12px}
-
-.adv-box{background:#f8fafc;border:1px solid var(--b);border-radius:12px;padding:11px;margin-top:10px}
-.danger-box{background:#fef2f2;border:1.5px solid #fecaca;border-radius:12px;padding:12px;margin-top:12px}
-.soft-reset-box{background:#f0fdfa;border:1.5px solid #99f6e4;border-radius:12px;padding:12px;margin-top:12px}
-.detail-box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:11px;padding:10px 12px;margin:8px 0;font-size:13px}
-.detail-box div{margin-bottom:3px}
-.detail-box div:last-child{margin-bottom:0}
-
-/* Clean, Minimal Graph Styles (No Grid Clutter) */
-.graph-box{background:#f8fafc;border:1px solid var(--b);border-radius:12px;padding:12px;margin:10px 0 12px}
-.graph-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.graph-head b{font-size:13.5px;color:#0f172a}
-.graph-item{margin-bottom:11px}
-.graph-item:last-child{margin-bottom:0}
-.graph-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin-bottom:4px;flex-wrap:wrap}
-.graph-meta{font-size:12px;color:#475569;font-weight:600}
-.graph-track{width:100%;height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden}
-.graph-fill{height:100%;border-radius:999px;transition:width .25s ease}
-.graph-fill.top{background:#0f766e}
-.graph-fill.mid{background:#0284c7}
-.graph-fill.low{background:#64748b}
-.graph-sub{font-size:11.5px;color:#64748b;margin-top:3px}
-
-.duty-card{border:1px solid var(--b);border-radius:12px;padding:11px 12px;margin-bottom:8px;background:#fff}
-.duty-card:last-child{margin-bottom:0}
-.duty-card.me{background:#f0fdfa;border-color:#99f6e4}
-.duty-card.done-card{background:#f8fafc;border-color:#cbd5e1}
-.duty-card.next-card{background:#eff6ff;border-color:#bfdbfe}
-.duty-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
-.duty-card-dates{font-size:12.5px;color:#334155;margin-top:3px;font-weight:500}
-.duty-card-sub{font-size:12px;color:#64748b;margin-top:3px}
-
-@media print{#tabs,.bar,button,#toast,#al,#modal,.no-print{display:none!important}.card{box-shadow:none;border:1px solid #cbd5e1}}
-</style></head><body>
-<div id="load"><div class="box"><span class="emo" id="lemo">🍛</span><b id="lmsg">Saving...</b><span class="fun" id="lfun"></span><small id="lsub"></small></div></div>
-<div class="bar">
-  <div><b id="title">Mess Manager</b><small id="me"></small></div>
-  <div style="display:flex;gap:6px;align-items:center;flex-shrink:0">
-    <button id="bell" class="ic" title="Requests" style="display:none" onclick="go('req')">🔔<i id="bc" style="display:none"></i></button>
-    <button id="out" style="display:none" onclick="logout()">Log Out</button>
+function vAuth(){
+  const reg=S.mode==='reg';
+  return `${hd('MessMate',L('Smart mess accounts','মেসের হিসাব, সহজ ভাবে'))}
+  <div class="pad"><div class="card">
+  <div class="row" style="margin-bottom:10px"><button class="${reg?'o':''}" data-a="mode" data-v="login">${L('Login','লগইন')}</button><button class="${reg?'':'o'}" data-a="mode" data-v="reg">${L('Register','নিবন্ধন')}</button></div>
+  ${reg?`<label>${L('Full name','পুরো নাম')}</label><input id="name" autocomplete="name">`:''}
+  <label>${L('Mobile number','মোবাইল নম্বর')}</label><input id="phone" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX" autocomplete="username">
+  <label>${L('Password','পাসওয়ার্ড')}</label><input id="pw" type="password" autocomplete="${reg?'new-password':'current-password'}" placeholder="${reg?'Min 6 characters':''}">
+  <div class="err" id="err"></div>
+  <button data-a="auth">${reg?L('Create account','অ্যাকাউন্ট খুলুন'):L('Login','লগইন')}</button>
   </div>
-</div>
-<div id="tabs" style="display:none"></div>
-<div class="wrap" id="al" style="padding-top:0;padding-bottom:0"></div>
-<div class="wrap" id="v"><div class="empty">Loading...</div></div>
-<div id="modal"><div id="mbox"></div></div>
-<div id="toast"></div>
-
-<script>
-const API = 'https://script.google.com/macros/s/AKfycbw_7rSc5kXsMjST6UexZniTrtwUeBWr_XBin1j_DrAP4Z6m33zbu_4kTcOoMVgTynVcjQ/exec';
-const $ = s => document.querySelector(s);
-
-const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const fmt = d => { if (!d) return '-'; const p = String(d).split('-'); return p.length < 3 ? d : (+p[2]) + ' ' + MON[+p[1] - 1] + ' ' + p[0]; };
-const f = x => (Math.round(x * 100) / 100).toLocaleString('en-US');
-const tk = x => '৳' + f(x);
-function enTime(t) {
-  if (!t || !/^\d{2}:\d{2}$/.test(t)) return t || '-';
-  const h = +t.slice(0, 2), m = t.slice(3), h12 = h % 12 || 12;
-  return h12 + (m === '00' ? '' : ':' + m) + ' ' + (h >= 12 ? 'PM' : 'AM');
-}
-function bnTime(t) {
-  if (!t || !/^\d{2}:\d{2}$/.test(t)) return t || '-';
-  const h = +t.slice(0, 2), m = t.slice(3), h12 = h % 12 || 12;
-  const per = h < 4 ? 'রাত' : h < 6 ? 'ভোর' : h < 12 ? 'সকাল' : h < 16 ? 'দুপুর' : h < 18 ? 'বিকেল' : h < 20 ? 'সন্ধ্যা' : 'রাত';
-  return per + ' ' + h12 + (m === '00' ? '' : ':' + m) + 'টা';
-}
-const SH = {L: 'Lunch', D: 'Dinner'};
-const STL = {Pending: 'Pending', Approved: 'Approved', Rejected: 'Rejected'};
-const hm = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
-const dayGap = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
-const addD = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
-
-let busy = 0, slow, fun, shown = 0, SUBMITTING = false, LAST_SAVED_BANNER = '';
-const FUN = [['🍚', 'Preparing meals...'], ['🛒', 'Checking bazar...'], ['🧮', 'Calculating bills...'], ['🧾', 'Syncing data...']];
-const load = (d, msg) => {
-  busy += d; const el = $('#load');
-  if (busy > 0) {
-    if (msg) $('#lmsg').textContent = msg;
-    if (shown) return; shown = 1; $('#lsub').textContent = '';
-    let k = Math.floor(Math.random() * FUN.length);
-    const tick = () => { $('#lemo').textContent = FUN[k][0]; $('#lfun').textContent = FUN[k][1]; k = (k + 1) % FUN.length; };
-    tick(); clearInterval(fun); fun = setInterval(tick, 1400); el.style.display = 'flex';
-    clearTimeout(slow); slow = setTimeout(() => $('#lsub').textContent = 'Taking a moment, please wait...', 4000);
-  } else { busy = 0; shown = 0; clearInterval(fun); clearTimeout(slow); el.style.display = 'none'; }
-};
-const MSG = {save: 'Saving entry...', signup: 'Sending request...', login: 'Logging in...', setReturn: 'Saving...', request: 'Sending request...', boot: 'Logging in...'};
-const READ_ACTS = ['lists', 'reqs', 'adv', 'mo', 'nt', 'fines', 'mgrReqs'];
-const call = (fn, a) => fetch(API + '?fn=' + fn + '&a=' + encodeURIComponent(JSON.stringify(a))).then(r => r.json())
-  .then(j => { if (!j.ok) throw new Error(j.error); return j.data; })
-  .catch(e => { throw new Error(/fetch|network/i.test(e.message) ? 'No internet connection. Please try again.' : e.message); });
-const run = (fn, ...a) => {
-  if (!RO[fn] && !(fn === 'mgr' && READ_ACTS.indexOf(a[2]) >= 0)) VC = {};
-  load(1, MSG[fn] || (fn === 'mgr' && READ_ACTS.indexOf(a[2]) < 0 ? 'Saving...' : 'Loading...'));
-  return call(fn, a).finally(() => load(-1));
-};
-const runQ = (fn, ...a) => call(fn, a);
-
-function bnToast_(m, bad) {
-  if (bad) return 'অনুগ্রহ করে আবার চেষ্টা করুন বা তথ্য যাচাই করুন।';
-  if (/approved/i.test(m)) return 'অনুমোদিত হয়েছে।';
-  if (/rejected/i.test(m)) return 'বাতিল করা হয়েছে।';
-  if (/saved|updated/i.test(m)) return 'এন্ট্রি সফলভাবে সংরক্ষিত হয়েছে।';
-  if (/sent/i.test(m)) return 'সফলভাবে পাঠানো হয়েছে।';
-  return '';
-}
-const toast = (m, bad) => {
-  const t = $('#toast'), bn = bnToast_(m, bad);
-  t.innerHTML = esc(m) + (bn ? `<span class="toast-bn">${esc(bn)}</span>` : '');
-  t.className = (bad ? 'bad ' : '') + 'show';
-  clearTimeout(window._t);
-  window._t = setTimeout(() => t.className = bad ? 'bad' : '', 3600);
-};
-const err = e => toast(e.message, 1);
-const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-const wrap = h => { $('#v').innerHTML = h; window.scrollTo(0, 0); };
-const stamp = d => (d.t0 = Date.now(), d);
-
-function setSavedBanner(titleEn, titleBn, detail) {
-  LAST_SAVED_BANNER = `<div class="saved-big" id="saved_banner_card">
-    <span class="s-ico">✅</span>
-    <b>${esc(titleEn)}</b>
-    <span class="s-bn">${esc(titleBn)}</span>
-    ${detail ? `<small>${esc(detail)}</small>` : ''}
-  </div>`;
-  clearTimeout(window._sbTimer);
-  window._sbTimer = setTimeout(() => {
-    LAST_SAVED_BANNER = '';
-    const el = document.getElementById('saved_banner_card');
-    if (el) el.remove();
-  }, 8000);
-}
-const consumeSavedBanner = () => LAST_SAVED_BANNER || '';
-
-let U, P, TOK, ROLE, I, NAMES = [], D, LM, ME = {duties: [], bazarStats: [], nt: [], mo: [], adv: [], mine: [], mgrReqs: [], myFines: []};
-let VC = {}, CUR = '', PRE = null, MIDS = [], RQ = {reqs: [], signups: []};
-let MEAL_SUB = 'today', BAZ_SUB = 'act', ACC_SUB = 'req', ENT_MODE = 'dep', DB_MODE = 'duty', MGR_INFO_SUB = 'mem', SHOW_MY_DETAIL = false, MGR_DETAIL_IDX = null, SEL_MEM_IDX = 0, SELECTED_PAST_IDX = 0;
-
-const ARCH_KEY = 'mess_archived_cycles_v1';
-const CF_KEY = 'mess_carry_balances_v1';
-const EXTRA_CONT_KEY = 'mess_extra_contacts_v1';
-const FINAL_SETTLE_KEY = 'mess_final_settlement_v1';
-
-const getArchived = () => { try { return JSON.parse(localStorage.getItem(ARCH_KEY) || '[]'); } catch (e) { return []; } };
-const saveArchived = list => { try { localStorage.setItem(ARCH_KEY, JSON.stringify(list.slice(0, 30))); } catch (e) {} };
-const getExtraContacts = () => { try { return JSON.parse(localStorage.getItem(EXTRA_CONT_KEY) || '[]'); } catch (e) { return []; } };
-const saveExtraContacts = list => { try { localStorage.setItem(EXTRA_CONT_KEY, JSON.stringify(list || [])); } catch (e) {} };
-const getFinalSettle = () => { try { return JSON.parse(localStorage.getItem(FINAL_SETTLE_KEY) || 'null'); } catch (e) { return null; } };
-const saveFinalSettle = obj => { try { localStorage.setItem(FINAL_SETTLE_KEY, JSON.stringify(obj || null)); } catch (e) {} };
-
-function clearPhoneLocalCacheOnly() {
-  try {
-    localStorage.removeItem(ARCH_KEY);
-    localStorage.removeItem(CF_KEY);
-    localStorage.removeItem(FINAL_SETTLE_KEY);
-    Object.keys(localStorage).forEach(k => {
-      if (k.startsWith('mess_') && k !== EXTRA_CONT_KEY) localStorage.removeItem(k);
-    });
-  } catch (e) {}
-  VC = {};
-  toast('Phone cache cleared / ফোনের পুরোনো ক্যাশ ক্লিয়ার হয়েছে');
-  if (CUR && VIEWS[CUR]) VIEWS[CUR]();
+  <p class="mut">${L('You stay logged in on this phone.','এই ফোনে একবার লগইন করলে বারবার পাসওয়ার্ড লাগবে না।')}</p></div>`;
 }
 
-function wipeAllLocalMessData() {
-  try {
-    localStorage.removeItem(ARCH_KEY);
-    localStorage.removeItem(CF_KEY);
-    localStorage.removeItem(EXTRA_CONT_KEY);
-    localStorage.removeItem(FINAL_SETTLE_KEY);
-    Object.keys(localStorage).forEach(k => {
-      if (k.startsWith('mess_')) localStorage.removeItem(k);
-    });
-  } catch (e) {}
-  clearSess();
-  VC = {}; D = null; LM = null;
+function vHome(){
+  const st={approved:'',pending:`<span class="bd w">${'Pending'}</span>`,suspended:'<span class="bd r">Suspended</span>'};
+  return `${hd(L('My Messes','আমার মেসগুলো'),esc(S.me?.name||''))}
+  <div class="pad">
+  ${S.ms.length?S.ms.map(m=>`<div class="card row" data-a="open" data-v="${m.id}" style="cursor:pointer"><div><b>${esc(m.messName)}</b><div class="mut">${m.role==='manager'?'Manager':'Member'}</div></div>${st[m.status]||''}</div>`).join(''):`<div class="card mut">${L('You are not in any mess yet.','আপনি এখনও কোনো মেসে নেই।')}</div>`}
+  <div class="g"><button data-a="go" data-v="create">${L('Create Mess','মেস তৈরি করুন')}</button><button class="o" data-a="go" data-v="join">${L('Join Mess','মেসে যোগ দিন')}</button></div>
+  <button class="d" data-a="logout" style="margin-top:16px">${L('Logout','লগআউট')}</button></div>`;
 }
 
-function applyCarryForwardToReport(repData) {
-  return repData;
+function vCreate(){
+  return `${hd(L('Create Mess','মেস তৈরি করুন'))}<div class="pad"><div class="card">
+  <label>${L('Mess name','মেসের নাম')}</label><input id="mn" maxlength="40">
+  <div class="err" id="err"></div><button data-a="create">${L('Create','তৈরি করুন')}</button></div>${back}</div>`;
+}
+function vJoin(){
+  return `${hd(L('Join Mess','মেসে যোগ দিন'))}<div class="pad"><div class="card">
+  <label>${L('Mess name or code','মেসের নাম অথবা কোড')}</label><input id="mc" autocomplete="off" placeholder="Type name or MESS-XXXX">
+  <div id="sg"></div>
+  <div class="err" id="err"></div><button data-a="join">${L('Send join request','যোগ দেওয়ার অনুরোধ পাঠান')}</button></div>${back}</div>`;
 }
 
-function archiveCurrentCycleSnapshot(repData, closeDateLabel) {
-  if (!repData || !repData.ok || !repData.m) return null;
-  const membersSnap = {};
-  Object.keys(repData.m).forEach(n => {
-    const x = repData.m[n];
-    membersSnap[n] = {
-      meals: Number(x.meals || 0), guest: Number(x.guest || 0), mealCost: Number(x.mealCost || 0),
-      share: Number(x.share || 0), dep: Number(x.dep || 0), bazar: Number(x.bazar || 0),
-      fine: Number(x.fine || 0), bazarDays: (x.bl || []).length, open: Number(x.open || 0), bal: Number(x.bal || 0)
-    };
-  });
-  const snap = {
-    id: 'CYC_' + Date.now(), closedAt: new Date().toISOString().slice(0, 10),
-    periodStart: repData.cfg && repData.cfg.Start ? repData.cfg.Start : '',
-    periodEnd: closeDateLabel || (repData.cfg && repData.cfg.End ? repData.cfg.End : I.today),
-    days: repData.days || 0, tb: Number(repData.tb || 0), tm: Number(repData.tm || 0),
-    rate: Number(repData.rate || 0), fixed: Number(repData.fixed || 0), td: Number(repData.td || 0),
-    cnt: Number(repData.cnt || Object.keys(membersSnap).length), members: membersSnap
-  };
-  const arch = getArchived(); arch.unshift(snap); saveArchived(arch); saveFinalSettle(snap); SELECTED_PAST_IDX = 0;
-  if (ME) { ME.duties = []; ME.nt = []; ME.mo = []; ME.adv = []; ME.messEnded = true; }
-  DIS = {}; renderAlerts();
-  return snap;
-}
-
-function downloadSettlementCSV(snap, onlyMember) {
-  if (!snap || !snap.members) return toast('No report data available', 1);
-  const rows = [
-    ['Mess Report', `${snap.periodStart} to ${snap.periodEnd}`],
-    ['Total Bazar', snap.tb, 'Total Meals', snap.tm, 'Meal Rate', Math.round(snap.rate * 100) / 100, 'Fixed Bills', snap.fixed],
-    [],
-    ['Member', 'Regular Meals', 'Guest Meals', 'Total Meals', 'Meal Cost', 'Fixed Share', 'Fines', 'Total Expense', 'Deposits', 'Bazar Spent', 'Final Balance (+ Receivable / - Payable)']
-  ];
-  const keys = onlyMember && snap.members[onlyMember] ? [onlyMember] : Object.keys(snap.members);
-  keys.forEach(name => {
-    const m = snap.members[name];
-    const totMeals = Number(m.meals || 0) + Number(m.guest || 0);
-    const fineVal = Number(m.fine || 0);
-    const totExp = Number(m.mealCost || 0) + Number(m.share || 0) + fineVal;
-    rows.push([
-      name, Number(m.meals || 0), Number(m.guest || 0), totMeals,
-      Math.round(Number(m.mealCost || 0) * 100) / 100, Math.round(Number(m.share || 0) * 100) / 100,
-      Math.round(fineVal * 100) / 100, Math.round(totExp * 100) / 100,
-      Math.round(Number(m.dep || 0) * 100) / 100, Math.round(Number(m.bazar || 0) * 100) / 100,
-      Math.round(Number(m.bal || 0) * 100) / 100
-    ]);
-  });
-  const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`).join(',')).join('\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `Mess_Report_${onlyMember || 'All_Members'}_${snap.periodEnd || I.today}.csv`;
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-  toast('Report downloaded');
-}
-
-function downloadCurrentReportCSV() {
-  if (!D || !D.ok || !D.m) return toast('No active report available', 1);
-  const snap = { periodStart: D.cfg && D.cfg.Start ? D.cfg.Start : '', periodEnd: (D.cfg && D.cfg.End) || I.today, tb: D.tb, tm: D.tm, rate: D.rate, fixed: D.fixed, members: {} };
-  Object.keys(D.m).forEach(n => {
-    const x = D.m[n];
-    snap.members[n] = { meals: x.meals, guest: x.guest, mealCost: x.mealCost, share: x.share, fine: x.fine, dep: x.dep, bazar: x.bazar, open: x.open, bal: x.bal };
-  });
-  downloadSettlementCSV(snap, ROLE === 'M' ? null : U);
-}
-
-// ---------- Auth & Session ----------
-const SK = 'mess_sess_v3';
-try { localStorage.removeItem('mess_session'); localStorage.removeItem(CF_KEY); localStorage.removeItem(FINAL_SETTLE_KEY); } catch (e) {}
-const loadSess = () => { try { const s = JSON.parse(sessionStorage.getItem(SK)); return s && s.U && /^\d{4}$/.test(s.P) && s.TOK ? s : null; } catch (e) { return null; } };
-const saveSess = () => { try { sessionStorage.setItem(SK, JSON.stringify({U, P, TOK})); } catch (e) {} };
-const clearSess = () => { try { sessionStorage.removeItem(SK); } catch (e) {} };
-const logout = () => { clearSess(); location.reload(); };
-
-function start() {
-  run('init').then(d => {
-    I = stamp(d);
-    $('#title').textContent = d.mess;
-    const s = loadSess();
-    if (s) return doLogin(s.U, s.P, s.TOK, true);
-    showLogin();
-  }).catch(e => wrap(`<div class="card empty">${esc(e.message)}<span class="bn-note">ইন্টারনেট সংযোগ বা সার্ভার যাচাই করুন।</span><button class="btn" onclick="start()">Try Again</button></div>`));
-}
-
-function showLogin() {
-  $('#tabs').style.display = 'none';
-  $('#out').style.display = 'none';
-  $('#bell').style.display = 'none';
-  $('#me').textContent = '';
-  wrap(`<div class="card"><h2>Sign In</h2><p class="sub">Select your account and enter your 4-digit PIN.</p>
-  <label>Account</label><select id="u"><option value="__manager">Mess Manager</option>${I.names.map(n => `<option>${esc(n)}</option>`).join('')}</select>
-  <label>4-Digit PIN</label><input id="p" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
-  <button class="btn" onclick="login()">Sign In</button>
-  <button class="link" onclick="showSignup()">New member? Create an account</button>
-  <button class="link" onclick="clearPhoneLocalCacheOnly()">Sync / Clear Phone Cache</button></div>`);
-}
-
-function login() {
-  const u = $('#u').value, p = $('#p').value;
-  if (!/^\d{4}$/.test(p)) return toast('Please enter a 4-digit PIN', 1);
-  run('login', u, p).then(res => doLogin(u, p, res.token, false)).catch(err);
-}
-
-function doLogin(u, p, tok, silent) {
-  U = u; P = p; TOK = tok;
-  return run('boot', U, P, TOK).then(b => {
-    ROLE = b.role; TOK = b.token || TOK; I = stamp(b.init); ME = b.me; VC = {};
-    SHOW_MY_DETAIL = false; MGR_DETAIL_IDX = null; SEL_MEM_IDX = 0; SELECTED_PAST_IDX = 0;
-    const patchedRep = applyCarryForwardToReport(b.rep);
-    VC['me' + JSON.stringify([U, P, TOK])] = b.me;
-    VC['report' + JSON.stringify([U, P, TOK])] = patchedRep;
-    $('#me').textContent = ROLE === 'M' ? 'Manager' : U;
-    $('#out').style.display = '';
-    saveSess(); buildTabs(); afterLogin(); go('rep');
-  }).catch(e => {
-    clearSess();
-    if (!silent) return err(e);
-    showLogin();
-  });
-}
-
-function showSignup() {
-  wrap(`<div class="card"><h2>Create Account</h2>
-  <p class="sub">Your account request will be sent to the mess manager for approval.<span class="bn-note">নতুন অ্যাকাউন্টের আবেদন অনুমোদনের জন্য মেস ম্যানেজারের কাছে পাঠানো হবে।</span></p>
-  <label>Full Name</label><input id="sn" placeholder="Example: Rahim Uddin">
-  <label>Mobile Number<div class="hint">Example: 017XXXXXXXX</div></label><input id="sph" type="tel" inputmode="tel" maxlength="14" placeholder="017XXXXXXXX">
-  <label>4-Digit PIN<div class="hint">4 digits for sign in</div></label><input id="sp" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
-  <button class="btn" onclick="signReview()">Continue</button>
-  <button class="link" onclick="showLogin()">Back to Sign In</button></div>`);
-}
-
-function signReview() {
-  const n = $('#sn').value.trim(), ph = $('#sph').value.trim(), p = $('#sp').value;
-  if (n.length < 2) return toast('Please enter your full name', 1);
-  if (!/^01[3-9]\d{8}$/.test(ph.replace(/[\s\-+]/g, '').replace(/^88/, ''))) return toast('Please enter a valid 11-digit mobile number', 1);
-  if (!/^\d{4}$/.test(p)) return toast('PIN must be 4 digits', 1);
-  wrap(`<div class="card"><h3>Confirm Account Request</h3>
-  <div class="table-wrap"><table><tr><td>Name</td><td><b>${esc(n)}</b></td></tr><tr><td>Mobile</td><td><b>${esc(ph)}</b></td></tr><tr><td>PIN</td><td><b>${esc(p)}</b></td></tr></table></div>
-  <button class="btn" id="sc">Submit Request</button><button class="btn sec" onclick="showSignup()">Edit</button></div>`);
-  $('#sc').onclick = () => {
-    if (SUBMITTING) return; SUBMITTING = true; $('#sc').disabled = true;
-    run('signup', n, p, ph).then(() => {
-      SUBMITTING = false;
-      wrap(`<div class="card empty">
-        <h2>Request Sent</h2>
-        <p>Please wait — your request has been sent to the mess manager for approval.<span class="bn-note">অনুগ্রহ করে অপেক্ষা করুন, অনুমোদনের জন্য মেস ম্যানেজারের কাছে পাঠানো হয়েছে।</span></p>
-        <button class="btn" onclick="start()">Back to Sign In</button>
-      </div>`);
-    }).catch(e => { SUBMITTING = false; if ($('#sc')) $('#sc').disabled = false; err(e); });
-  };
-}
-
-// ---------- Category-Wise Top Tabs ----------
-function buildTabs() {
-  const t = ROLE === 'M'
-    ? [
-        ['rep', '📊 Report'],
-        ['ent', '🧾 Entries'],
-        ['db', '⚖️ Duty & Fines'],
-        ['nc', '📢 Notices & Cycle'],
-        ['info', '👥 Members & Info']
-      ]
-    : [
-        ['rep', '📊 Report'],
-        ['meals', '🍽️ Meals'],
-        ['bazar', '🛒 Bazar & Duty'],
-        ['acc', '💰 Requests & Past'],
-        ['dir', '📞 Contacts']
-      ];
-  $('#tabs').style.display = '';
-  $('#tabs').innerHTML = t.map(x => `<button id="t_${x[0]}" onclick="go('${x[0]}')">${x[1]}</button>`).join('');
-}
-
-function go(t, sub) {
-  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.id === 't_' + t));
-  CUR = t;
-  if (t === 'rep') { SHOW_MY_DETAIL = false; MGR_DETAIL_IDX = null; }
-  if (t === 'meals' && sub) MEAL_SUB = sub;
-  if (t === 'bazar' && sub) BAZ_SUB = sub;
-  if (t === 'acc' && sub) ACC_SUB = sub;
-  if (t !== 'acc' || ACC_SUB !== 'req') PRE = null;
-  VIEWS[t]();
-}
-
-// ---------- Rules & Confusing Items (English + Bangla Only Here) ----------
-function ruleBoxContent() {
-  const k = I.rules, n = hm(k.now) + Math.floor((Date.now() - I.t0) / 60000);
-  let statusEn = '', statusBn = '';
-  if (n < hm(k.dinner)) {
-    statusEn = `Now: Today's Lunch is locked (cooked at 5 AM; notify before ${enTime(k.nextLunch)} last night). Turn off today's Dinner before ${enTime(k.dinner)}.`;
-    statusBn = `এখন: আজকের লাঞ্চ বন্ধ করা যাবে না (ভোর ৫টায় রান্না হয়, গতকাল রাত ${bnTime(k.nextLunch)}-এর মধ্যে জানাতে হতো)। আজ বিকেল ${bnTime(k.dinner)}-এর মধ্যে আজকের ডিনার বন্ধ করতে পারবেন।`;
-  } else if (n < hm(k.nextLunch)) {
-    statusEn = `Now: Today's meals are locked. Turn off tomorrow's Lunch before ${enTime(k.nextLunch)} tonight.`;
-    statusBn = `এখন: আজকের মিল বন্ধের সময় শেষ। আগামীকালের লাঞ্চ আজ রাত ${bnTime(k.nextLunch)}-এর মধ্যে বন্ধ করতে পারবেন।`;
-  } else {
-    statusEn = `Now: Today's meals and tomorrow's Lunch are locked. Turn off starting from tomorrow's Dinner.`;
-    statusBn = `এখন: আজকের মিল এবং আগামীকালের লাঞ্চ বন্ধের সময় শেষ। আগামীকালের ডিনার থেকে বন্ধ করতে পারবেন।`;
+function vMess(){
+  const m=my();if(!m){S.view='home';return vHome()}
+  if(m.status!=='approved'){
+    return `${hd(esc(m.messName))}<div class="pad"><div class="card" style="text-align:center"><div style="font-size:34px">⏳</div>
+    <b>${m.status==='pending'?L('Waiting for manager approval','ম্যানেজারের অনুমোদনের অপেক্ষায়'):L('Access suspended','আপনার অ্যাক্সেস বন্ধ আছে')}</b>
+    <p class="mut">${m.status==='pending'?L('You can see the mess after approval.','অনুমোদনের পর মেসের তথ্য দেখতে পারবেন।'):L('Contact your manager.','ম্যানেজারের সাথে যোগাযোগ করুন।')}</p></div>${back}</div>`;
   }
-  return `<div>
-    <b>Meal-Off & Guest Meal Rules:</b><br>
-    • Same cutoff applies to both <b>Meal Off</b> and <b>Guest Meal</b>.<br>
-    • <b>Running Day Lunch:</b> Cannot be changed same day (notify before <b>${enTime(k.nextLunch)}</b> night before).<br>
-    • <b>Running Day Dinner:</b> Change before <b>${enTime(k.dinner)}</b> today.<br>
-    • After cutoff, Manager can send a request to the assigned member for approval so nothing is forced.<br>
-    <div style="margin-top:6px"><b>${statusEn}</b></div>
-    <span class="bn-sub"><b>নিয়ম:</b> Meal Off ও Guest Meal-এর কাট-অফ সময় একই। সময় পার হলে ম্যানেজারের মাধ্যমে সংশ্লিষ্ট মেম্বার Approve করলে তবেই গেস্ট মিল যুক্ত হবে।<br>${statusBn}</span>
-  </div>`;
+  const mg=isMgr(),code=S.mess?.code||'';
+  const appr=S.members.filter(x=>x.status==='approved'),pend=S.members.filter(x=>x.status==='pending');
+  let body='';
+  if(S.tab==='home'){
+    body=`<div class="g"><div class="k"><span>${L('Members','সদস্য')}</span><b>${appr.length}</b></div><div class="k"><span>${L('Meal Rate','মিল রেট')}</span><b>—</b></div><div class="k"><span>${L('Total Meals','মোট মিল')}</span><b>—</b></div><div class="k"><span>${L('Balance','ব্যালেন্স')}</span><b>—</b></div></div>
+    <p class="mut">${L('Meals, Bazar and Deposit come in the next update.','মিল, বাজার ও জমার হিসাব পরের ধাপে আসছে।')}</p>
+    ${mg&&pend.length?`<div class="card" style="background:#FEF3C7;color:#78350F">🔔 ${pend.length} ${L('pending approval','অনুমোদনের অপেক্ষায়')}</div>`:''}`;
+  }else if(S.tab==='members'){
+    const main=S.mess?.createdBy;
+    body=(mg&&pend.length?`<h3 style="margin:4px 0 8px">${L('Pending requests','অপেক্ষমাণ অনুরোধ')}</h3>`+pend.map(x=>`<div class="card"><b>${esc(x.name)}</b><div class="mut">${esc(x.phone)}</div><div class="sw"><button class="s" data-a="appr" data-v="${x.id}">${L('Approve','অনুমোদন')}</button><button class="d" data-a="rej" data-v="${x.id}">${L('Reject','বাতিল')}</button></div></div>`).join(''):'')+
+    `<h3 style="margin:4px 0 8px">${L('Members','সদস্য')} (${appr.length})</h3>`+
+    S.members.filter(x=>x.status!=='pending').map(x=>`<div class="card"><div class="row"><div><b>${esc(x.name)}</b>${mg?`<div class="mut">${esc(x.phone)}</div>`:''}</div><span class="bd ${x.status==='suspended'?'r':''}">${x.id===main?'Main Manager':x.role==='manager'?'Manager':x.status==='suspended'?'Suspended':'Member'}</span></div>
+    ${mg&&x.id!==main?`<div class="sw"><button class="s" data-a="role" data-v="${x.id}">${x.role==='manager'?L('Make member','সদস্য করুন'):L('Make manager','ম্যানেজার করুন')}</button><button class="s" data-a="susp" data-v="${x.id}">${x.status==='suspended'?L('Activate','চালু করুন'):L('Suspend','বন্ধ করুন')}</button><button class="d" data-a="rm" data-v="${x.id}">${L('Remove','সরান')}</button></div>`:''}</div>`).join('');
+  }else{
+    body=`${mg?`<div class="card"><label>${L('Mess Code — share with members','মেস কোড — সদস্যদের দিন')}</label><div class="big">${esc(code)}</div><div class="sw"><button class="s" data-a="copy">${L('Copy','কপি')}</button><button class="s" data-a="wa">WhatsApp</button></div></div>`:''}
+    ${mg?`<div class="card"><label style="display:flex;gap:8px;align-items:center;color:var(--t)"><input type="checkbox" id="sr" data-a="srch" ${S.mess?.searchable!==false?'checked':''} style="width:auto;margin:0"><span>${L('Let people find this mess by name','নাম লিখে মেস খুঁজে পাওয়ার সুবিধা')}<small>${L('Turn off to allow joining by code only.','বন্ধ করলে শুধু কোড দিয়ে যোগ দেওয়া যাবে।')}</small></span></label></div>`:''}
+    <div class="card"><label>${L('Language','ভাষা')}</label><select id="lg" data-a="lang"><option value="both" ${S.lang==='both'?'selected':''}>English + বাংলা</option><option value="en" ${S.lang==='en'?'selected':''}>English</option></select></div>
+    <button class="d" data-a="logout" style="width:100%">${L('Logout','লগআউট')}</button>`;
+  }
+  const tb=(k,l)=>`<button class="${S.tab===k?'on':''}" data-a="tab" data-v="${k}">${l}</button>`;
+  return `${hd(esc(m.messName),mg?'Manager':'Member')}<div class="pad">${body}${S.tab==='home'?back:''}</div>
+  <div class="tabs">${tb('home',L('Home','হোম'))}${tb('members',L('Members','সদস্য'))}${tb('settings',L('Settings','সেটিংস'))}</div>`;
 }
 
-const PAGE_RULES = {
-  off: { title: 'Meal-Off Rules / মিল বন্ধের নিয়ম', body: () => ruleBoxContent() },
-  rep: {
-    title: 'Billing Rules / হিসাবের নিয়ম',
-    body: () => `<div>
-      • <b>Meal Rate:</b> Total Bazar ÷ Total Meals (Regular + Guest).<br>
-      • <b>Fixed Bills + Fines:</b> Added to member expense.<br>
-      • <b>Advance / Deposit:</b> Increases your balance (+); if previous month had no due/advance, no extra due is added.<br>
-      <span class="bn-sub"><b>সহজ হিসাব:</b> আগের মাসে বকেয়া না থাকলে নতুন অ্যাডভান্স/ডিপোজিট আপনার ব্যালেন্সে যোগ হবে, নেগেটিভ হবে না। (+) মানে পাবেন, (−) মানে দিবেন।</span>
-    </div>`
+function render(){
+  const v={boot:()=>'<div class="pad mut">Loading…</div>',auth:vAuth,home:vHome,create:vCreate,join:vJoin,mess:vMess}[S.view];
+  A.innerHTML=v();
+}
+
+const genCode=()=>{const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='MESS-';for(let i=0;i<4;i++)s+=c[Math.floor(Math.random()*c.length)];return s};
+const busy=(b,on)=>{if(b)b.disabled=on};
+
+const acts={
+  mode:d=>{S.mode=d.v;render()},
+  go:d=>{S.view=d.v;S.pick=null;render()},
+  pick:d=>{S.pick={messId:d.id,name:d.n,mgr:d.g};$('#mc').value=d.n;$('#sg').innerHTML=`<div class="card" style="background:var(--tint)"><b>✓ ${esc(d.n)}</b><div class="mut">Manager: ${esc(d.g)}</div></div>`;msg('')},
+  tab:d=>{S.tab=d.v;render()},
+  lang:()=>{S.lang=$('#lg').value;localStorage.lang=S.lang;render()},
+  logout:()=>signOut(auth),
+  open:d=>{S.cur=d.v;S.view='mess';S.tab='home';lastSt=null;const m=my();lastSt=m.status+m.role;subMess();render()},
+  async auth(d,b){
+    const phone=val('phone'),pw=$('#pw').value,reg=S.mode==='reg',name=val('name');
+    if(!okPhone(phone))return msg('Enter a valid 11-digit mobile number. / সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন।');
+    if(pw.length<6)return msg('Password must be at least 6 characters. / পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।');
+    if(reg&&name.length<2)return msg('Enter your name. / আপনার নাম লিখুন।');
+    busy(b,true);msg('');
+    try{
+      if(reg){const c=await createUserWithEmailAndPassword(auth,mail(phone),pw);await setDoc(doc(db,'users',c.user.uid),{name,phone,createdAt:serverTimestamp()})}
+      else await signInWithEmailAndPassword(auth,mail(phone),pw);
+    }catch(e){msg(errText(e));busy(b,false)}
   },
-  bazar: { title: 'Bazar Rules / বাজারের নিয়ম', body: () => `<div>• Enter date, amount (৳), and items.<br><span class="bn-sub">বাজার এন্ট্রি দিলে আপনার বাজার ডিউটির নোটিশ অটো চলে যাবে।</span></div>` },
-  duty: { title: 'Duty Rules / ডিউটির নিয়ম', body: () => `<div>• Assigned duties show entry counts, while unassigned member bazars also appear in Activity.<br><span class="bn-sub">অ্যাসাইন করা ডিউটির বাজার এন্ট্রি গোনা হয় এবং আন-অ্যাসাইনড মেম্বার বাজার করলে তাও অ্যাক্টিভিটিতে দেখা যায়।</span></div>` },
-  req: { title: 'Advance & Freeze Rules / অ্যাডভান্স ও ফ্রিজ নিয়ম', body: () => `<div>• Advance submitted after running meals adds to your credit balance and reduces (−) payable.<br><span class="bn-sub">মিল চলার পর অ্যাডভান্স দিলে সেটি (−) হবে না; আপনার ব্যালেন্সে জমা হয়ে বকেয়া কমাবে।</span></div>` },
-  guest: { title: 'Guest Meal Rules / গেস্ট মিলের নিয়ম', body: () => ruleBoxContent() },
-  today: { title: 'Daily Meal List / দৈনিক মিল তালিকা', body: () => `<div>• Shows active Lunch & Dinner members plus guests.<br><span class="bn-sub">নির্বাচিত তারিখের লাঞ্চ ও ডিনারে কারা খাচ্ছেন তা দেখা যায়।</span></div>` }
-};
-
-function openRules(key) {
-  const r = PAGE_RULES[key]; if (!r) return;
-  $('#mbox').innerHTML = `<h3>📜 ${esc(r.title)}</h3><div class="alert info" style="margin:10px 0 14px">${r.body()}</div><button class="btn" style="margin:0" onclick="$('#modal').style.display='none'">Close</button>`;
-  $('#modal').style.display = 'flex';
-}
-const rulesBtn = key => `<button class="rules-btn no-print" onclick="openRules('${key}')">📜 Rules</button>`;
-
-// ---------- Forms ----------
-const FORMS = {
-  off: [
-    'Meal Off',
-    'Same cutoff as Guest Meal: today\'s Lunch cannot be turned off today; today\'s Dinner can be turned off before cutoff.<span class="bn-note">গেস্ট মিলের মতো একই কাট-অফ: আজকের লাঞ্চ বন্ধ করা যাবে না; আজকের ডিনার নির্ধারিত সময়ের আগে বন্ধ করা যাবে।</span>',
-    [
-      ['offDate', 'Off From Date', 'date'],
-      ['offShift', 'Starting Shift', 'shift'],
-      ['onDate', 'Return Date (Optional)', 'date?', 'Example / উদাহরণ: Leave blank if return date is not fixed yet.'],
-      ['onShift', 'Return Shift', 'shift']
-    ]
-  ],
-  guest: [
-    'Guest Meal',
-    'Follows the same cutoff time as Meal Off. After cutoff, request Manager to send approval to the member.<span class="bn-note">মিল অফের একই কাট-অফ সময় প্রযোজ্য। সময় পেরিয়ে গেলে ম্যানেজারকে বলুন, মেম্বার Approve করলে যুক্ত হবে।</span>',
-    [['date', 'Date', 'date'], ['shift', 'Shift', 'shift'], ['count', 'Guest Count', 'number', 'Example / উদাহরণ: 2']]
-  ],
-  baz: [
-    'Bazar Entry',
-    'Record bazar expense and items.<span class="bn-note">উদাহরণ: 650 টাকা ও Rice, Fish, Vegetables</span>',
-    [['date', 'Date', 'date'], ['amount', 'Amount (৳)', 'number', 'Example / উদাহরণ: 650'], ['items', 'Items (Optional)', 'text', 'Example / উদাহরণ: Rice, Fish, Vegetables']]
-  ],
-  dep: [
-    'Deposit Entry',
-    'Record deposit/advance received. Adds to member balance without turning into (-).<span class="bn-note">ডিপোজিট/অ্যাডভান্স মেম্বারের ব্যালেন্সে যোগ হবে, নেগেটিভ হবে না।</span>',
-    [['date', 'Date', 'date'], ['amount', 'Amount (৳)', 'number', 'Example / উদাহরণ: 3000'], ['note', 'Note (Optional)', 'text', 'Example / উদাহরণ: Cash / bKash / Nagad']]
-  ]
-};
-
-function inp(k, l, t, h) {
-  const ty = t.startsWith('date') ? 'date' : t === 'number' ? 'number' : 'text';
-  const hint = h ? `<div class="hint">${h}</div>` : '';
-  const minAttr = (k === 'offDate' || k === 'onDate') ? `min="${I.today}"` : '';
-  if (t === 'shift') return `<label>${l}</label><select id="f_${k}"><option value="L">${SH.L}</option><option value="D" ${k === 'offShift' ? 'selected' : ''}>${SH.D}</option></select>`;
-  return `<label>${l}${hint}</label><input id="f_${k}" type="${ty}" ${t === 'date' ? `value="${I.today}"` : ''} ${minAttr} ${ty === 'number' ? 'inputmode="decimal" min="0"' : ''}>`;
-}
-
-function form(type, topHtml = '', showOffExtras = false, ruleKey = '') {
-  const [title, sub, fs] = FORMS[type];
-  const mem = ROLE === 'M' ? `<label>Member</label><select id="f_member">${I.names.map(n => `<option>${esc(n)}</option>`).join('')}</select>` : '';
-  wrap(`${consumeSavedBanner()}${topHtml}<div id="off_ok_box"></div><div class="card"><div class="p-head"><div><h2>${title}</h2><p class="sub" style="margin:0">${sub}</p></div>${ruleKey ? rulesBtn(ruleKey) : ''}</div>${mem}${fs.map(x => inp(...x)).join('')}<button class="btn" onclick="review('${type}')">Continue</button></div>${showOffExtras ? '<div id="offl"></div>' : ''}`);
-  if (showOffExtras && ROLE === 'U') offList();
-}
-
-function review(type) {
-  const fs = FORMS[type][2], d = {};
-  if (ROLE === 'M') d.member = $('#f_member').value;
-  fs.forEach(x => d[x[0]] = $('#f_' + x[0]).value);
-  const need = fs.filter(x => x[2] === 'date' || x[2] === 'number');
-  if (need.some(x => !d[x[0]] || (x[2] === 'number' && !(Number(d[x[0]]) > 0)))) return toast('Please fill in all required fields', 1);
-
-  if ((type === 'off' || type === 'guest') && ROLE === 'U') {
-    const dt = type === 'off' ? d.offDate : d.date;
-    const sh = type === 'off' ? d.offShift : d.shift;
-    const k = I.rules, nowM = hm(k.now) + Math.floor((Date.now() - I.t0) / 60000);
-    if (dt === I.today && sh === 'L') {
-      return toast(type === 'guest'
-        ? 'Lunch cutoff passed. Send a request to Manager so the member can approve.'
-        : `Today's Lunch cannot be turned off on the same day (notify before ${enTime(k.nextLunch)} last night).`, 1);
+  async create(d,b){
+    const n=val('mn');if(n.length<2)return msg('Enter a mess name. / মেসের নাম লিখুন।');
+    busy(b,true);msg('');const u=S.me.uid;
+    for(let i=0;i<6;i++){
+      const id=doc(collection(db,'messes')).id,code=genCode(),bt=writeBatch(db);
+      bt.set(doc(db,'messes',id),{name:n,code,searchable:true,createdBy:u,createdAt:serverTimestamp()});
+      bt.set(doc(db,'directory',id),{name:n,nameLower:n.toLowerCase(),mgr:S.me.name});
+      bt.set(doc(db,'codes',code),{messId:id,name:n,createdBy:u});
+      bt.set(doc(db,'messes',id,'members',u),{uid:u,name:S.me.name,phone:S.me.phone,role:'manager',status:'approved',joinedAt:serverTimestamp()});
+      bt.set(doc(db,'users',u,'memberships',id),{messName:n,role:'manager',status:'approved'});
+      try{await bt.commit();S.cur=id;S.view='mess';S.tab='settings';lastSt='approvedmanager';subMess();render();return}
+      catch(e){if(i===5||!String(e.code).includes('permission')){msg(errText(e));busy(b,false);return}}
     }
-    if (dt === I.today && sh === 'D' && nowM >= hm(k.dinner)) {
-      return toast(type === 'guest'
-        ? `Dinner cutoff (${enTime(k.dinner)}) passed. Ask Manager to send approval request to member.`
-        : `Today's Dinner cutoff (${enTime(k.dinner)}) has passed.`, 1);
-    }
-    if (dt === addD(I.today, 1) && sh === 'L' && nowM >= hm(k.nextLunch)) {
-      return toast(type === 'guest'
-        ? `Tomorrow's Lunch cutoff (${enTime(k.nextLunch)}) passed. Ask Manager to send approval request to member.`
-        : `Tomorrow's Lunch cutoff (${enTime(k.nextLunch)} tonight) has passed.`, 1);
-    }
-  }
-
-  const val = x => x[2] === 'shift' ? SH[d[x[0]]] : x[2].startsWith('date') ? (d[x[0]] ? fmt(d[x[0]]) : '-') : x[2] === 'number' && x[0] === 'amount' ? tk(d[x[0]]) : (d[x[0]] || '-');
-  const rows = [['Member', d.member || U]].concat(fs.filter(x => !(x[0] === 'onShift' && !d.onDate)).map(x => [x[1].replace(/\s*\(.*\)/, ''), val(x)]));
-  wrap(`<div class="card"><h3>Confirm Details</h3><div class="table-wrap"><table>${rows.map(r => `<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td></tr>`).join('')}</table></div>
-  <button class="btn" id="cf">Confirm & Save Once</button><button class="btn sec" onclick="VIEWS[CUR]()">Edit</button></div>`);
-  $('#cf').onclick = () => {
-    if (SUBMITTING) return;
-    SUBMITTING = true;
-    $('#cf').disabled = true;
-    run('save', U, P, type, d, TOK).then(async res => {
-      SUBMITTING = false;
-      setSavedBanner('Entry Saved!', 'এন্ট্রি সফলভাবে সংরক্ষিত হয়েছে!', `${FORMS[type][0]} · ${d.member || U}`);
-      toast('Saved');
-      if (type === 'baz') {
-        try { ME = await runQ('me', U, P, TOK); VC['me' + JSON.stringify([U, P, TOK])] = ME; renderAlerts(); } catch (e) {}
+  },
+  async join(d,b){
+    const code=val('mc').toUpperCase();
+    if(!S.pick&&!/^MESS-[A-Z0-9]{4}$/.test(code))return msg('Pick your mess from the list, or enter the code. / তালিকা থেকে মেস বেছে নিন, অথবা কোড দিন।');
+    busy(b,true);msg('');
+    try{
+      let messId,name;
+      if(S.pick){messId=S.pick.messId;name=S.pick.name}
+      else{
+        const s=await getDoc(doc(db,'codes',code));
+        if(!s.exists()){msg('No mess found with this code. / এই কোডে কোনো মেস পাওয়া যায়নি।');busy(b,false);return}
+        ({messId,name}=s.data());
       }
-      VIEWS[CUR]();
-      if (type === 'off') {
-        const cp = (res && res.cookPhone) || (ME.contacts && ME.contacts.cookPhone) || I.cookPhone || '';
-        setTimeout(() => {
-          const box = $('#off_ok_box');
-          if (box) box.innerHTML = `<div class="alert ok" style="margin-bottom:10px"><div><b>Meal Off Confirmed</b><br>Please call the cook to inform.<span class="bn-sub">দয়া করে বুয়াকে কল দিয়ে জানিয়ে দিন।</span>${cp ? `<div style="margin-top:8px"><a class="call-btn" href="tel:${esc(cp)}">📞 Call Cook: ${esc(cp)}</a></div>` : ''}</div></div>`;
-        }, 60);
-      }
-    }).catch(e => { SUBMITTING = false; if ($('#cf')) $('#cf').disabled = false; err(e); });
-  };
-}
-
-function offHtml(l) {
-  const open = l.filter(r => !r[5]);
-  return `${open.map(r => `<div class="card"><h3>Meal Off since ${fmt(r[3])} (${SH[r[4]]})</h3><p class="sub">Turn your meals back on when you return.</p><div class="flex"><input type="date" id="r_${r[0]}" min="${I.today}" value="${I.today}"><select id="s_${r[0]}"><option value="L">${SH.L}</option><option value="D">${SH.D}</option></select></div><button class="btn" onclick="ret('${r[0]}')">Turn Meal On</button></div>`).join('')}
-  <div class="card"><h3>Meal-Off History</h3>${l.length ? `<div class="table-wrap"><table><tr><th>Off From</th><th>Returned</th></tr>${l.slice(0, 12).map(r => `<tr><td>${fmt(r[3])} · ${SH[r[4]]}</td><td>${r[5] ? fmt(r[5]) + ' · ' + SH[r[6]] : '<span class="badge warn">Off</span>'}</td></tr>`).join('')}</table></div>` : '<div class="empty">No meal-off entries</div>'}</div>`;
-}
-function offList() {
-  const k = 'myOffs' + U, draw = l => { const e = $('#offl'); if (e) e.innerHTML = offHtml(l); };
-  if (VC[k]) draw(VC[k]);
-  call('myOffs', [U, P, TOK]).then(l => { VC[k] = l; if (!typing()) draw(l); }).catch(err);
-}
-function ret(id) {
-  if (SUBMITTING) return; SUBMITTING = true;
-  run('setReturn', U, P, id, $('#r_' + id).value, $('#s_' + id).value, TOK).then(() => {
-    SUBMITTING = false; setSavedBanner('Meal Turned On!', 'মিল পুনরায় চালু হয়েছে!', ''); toast('Meal turned back on'); VIEWS[CUR]();
-  }).catch(e => { SUBMITTING = false; err(e); });
-}
-
-// ---------- Member Category: Meals ----------
-function vMeals() {
-  const bar = `<div class="card"><h2>Meals</h2><div class="optbar">${[['today', 'Today\'s Meals'], ['off', 'Meal Off'], ['guest', 'Guest Meal']].map(x => `<button class="optbtn ${MEAL_SUB === x[0] ? 'on' : ''}" onclick="MEAL_SUB='${x[0]}';vMeals()">${x[1]}</button>`).join('')}</div></div>`;
-  if (MEAL_SUB === 'off') return form('off', bar, true, 'off');
-  if (MEAL_SUB === 'guest') return form('guest', bar, false, 'guest');
-  wrap(`${consumeSavedBanner()}${bar}<div class="card"><div class="p-head"><div><h3>Today's Meals</h3><p class="sub" style="margin:0">See who is eating on the selected date.</p></div>${rulesBtn('today')}</div><label>Date</label><input type="date" id="dd" value="${I.today}" onchange="loadDay()"><div id="dr"><div class="empty">Loading...</div></div></div>`);
-  loadDay();
-}
-
-function drawDay(d) {
-  if (!$('#dr')) return;
-  $('#dr').innerHTML = !d.ok ? '<div class="empty">Mess cycle has not started.</div>' : ['L', 'D'].map(s => {
-    if (d.cl && d.cl[s]) return `<div class="meal-box"><h4><span>${SH[s]}</span><span class="badge neg">Closed</span></h4><div class="alert red" style="margin:0"><div>Mess is closed for this meal.<span class="bn-sub">এই বেলায় মেস বন্ধ রয়েছে।</span></div></div></div>`;
-    const g = d['g' + s.toLowerCase()];
-    return `<div class="meal-box"><h4><span>${SH[s]}</span><span class="badge pos">${d[s].length + g} Meals</span></h4><div>${d[s].map(n => `<span class="badge pos" style="margin:0 5px 5px 0">${esc(n)}</span>`).join('') || '<span class="sub">None</span>'}${g ? `<span class="badge info" style="margin:0 5px 5px 0">+${g} Guest</span>` : ''}</div></div>`;
-  }).join('') + (d.fz && d.fz.length ? `<div class="meal-box"><h4><span>Frozen</span><span class="badge neg">${d.fz.length}</span></h4><div>${d.fz.map(n => `<span class="badge neg" style="margin:0 5px 5px 0">${esc(n)}</span>`).join('')}</div></div>` : '');
-}
-
-function loadDay() {
-  const el = $('#dd'); if (!el) return;
-  const dt = el.value, k = 'daily' + dt, hit = VC[k], ok = () => $('#dr') && $('#dd') && $('#dd').value === dt;
-  if (hit) drawDay(hit); else load(1, 'Loading...');
-  call('daily', [dt]).then(d => { VC[k] = d; if (!hit) load(-1); if (ok()) drawDay(d); }).catch(e => { if (!hit) load(-1); err(e); });
-}
-
-// ---------- Bazar Duty, Status ("কার বাজার শেষ / কার পালা সামনে") & Visual Graph ----------
-function dutyStatusInfo(d, today) {
-  const start = d[2], end = d[3], totalDays = dayGap(start, end) + 1;
-  const daysDone = Number(d[4] || 0), amtDone = Number(d[6] || 0);
-  if (today > end) {
-    return {
-      group: 'done',
-      cardClass: 'done-card',
-      badgeClass: 'gray',
-      badgeText: 'Done · শেষ',
-      detail: `Entries: ${daysDone} · Spent: ${tk(amtDone)} · Finished ${fmt(end)}`
-    };
-  }
-  if (today >= start && today <= end) {
-    const rem = dayGap(today, end), doneDay = dayGap(start, today) + 1;
-    return {
-      group: 'running',
-      cardClass: '',
-      badgeClass: 'pos',
-      badgeText: rem === 0 ? 'Running · Last Day' : `Running · ${rem}d Left`,
-      detail: `Day ${doneDay}/${totalDays} · Entries: ${daysDone} · Spent: ${tk(amtDone)}`
-    };
-  }
-  const left = dayGap(today, start);
-  return {
-    group: 'upcoming',
-    cardClass: 'next-card',
-    badgeClass: left <= 2 ? 'warn' : 'info',
-    badgeText: left === 1 ? 'Next · Tomorrow' : `Upcoming · In ${left}d`,
-    detail: `Turn starts ${fmt(start)} (${totalDays}d) · Entries so far: ${daysDone}`
-  };
-}
-
-async function vBazarCat() {
-  const bar = `<div class="card"><h2>Bazar & Duty</h2><div class="optbar">${[['act', 'Activity & Graph'], ['duty', 'Duty Schedule'], ['entry', 'Bazar Entry']].map(x => `<button class="optbtn ${BAZ_SUB === x[0] ? 'on' : ''}" onclick="BAZ_SUB='${x[0]}';vBazarCat()">${x[1]}</button>`).join('')}</div></div>`;
-  if (BAZ_SUB === 'entry') return form('baz', bar, false, 'bazar');
-  if (BAZ_SUB === 'duty') return vDuty(bar);
-  return vAct(bar);
-}
-
-async function vAct(bar = '') {
-  try { ME = await rc('me', U, P, TOK); } catch (e) { return err(e); }
-  renderAlerts();
-  if (ME.messEnded || !I.start || I.end) {
-    return wrap(`${bar}<div class="card empty"><h3>Activity Board</h3><p>Mess cycle has ended. Bazar schedules and notices are cleared; only money accounts remain.<span class="bn-note">মেস শেষ হওয়ায় বাজার শিডিউল ও নোটিশ মুছে গেছে; শুধু টাকার হিসাব বাকি আছে।</span></p><button class="btn" onclick="go('rep')">View Report</button></div>`);
-  }
-
-  const t = ME.today || I.today;
-  const duties = (ME.duties || []).slice().sort((a, b) => a[2] < b[2] ? -1 : 1);
-  const stats = (ME.bazarStats || []).slice().sort((a, b) => Number(b.amount || 0) - Number(a.amount || 0));
-  const maxAmt = stats.reduce((mx, s) => Math.max(mx, Number(s.amount || 0)), 0) || 1;
-
-  const running = duties.filter(d => dutyStatusInfo(d, t).group === 'running');
-  const upcoming = duties.filter(d => dutyStatusInfo(d, t).group === 'upcoming');
-  const doneDuties = duties.filter(d => dutyStatusInfo(d, t).group === 'done');
-  const unassignedWithBazar = stats.filter(s => !s.assignedDuty && Number(s.totalEntries || 0) > 0);
-
-  const graphHtml = stats.map((s, idx) => {
-    const amt = Number(s.amount || 0);
-    const pct = amt > 0 ? Math.max(8, Math.round((amt / maxAmt) * 100)) : 0;
-    const tone = idx === 0 && amt > 0 ? 'top' : (amt > 0 ? 'mid' : 'low');
-    const tag = s.assignedDuty ? 'Assigned Duty' : (s.totalEntries > 0 ? 'Unassigned Bazar' : 'No Bazar Yet');
-    return `<div class="graph-item">
-      <div class="graph-top">
-        <b>${esc(s.name)}${s.name === U ? ' (You)' : ''} <span class="badge ${s.assignedDuty ? 'info' : (s.totalEntries > 0 ? 'warn' : 'gray')}" style="margin-left:4px">${tag}</span></b>
-        <span class="graph-meta">${tk(amt)} · ${s.days}d · ${s.totalEntries} entry</span>
-      </div>
-      <div class="graph-track"><div class="graph-fill ${tone}" style="width:${pct}%"></div></div>
-      <div class="graph-sub">Assigned entries: ${s.assignedEntries} · Unassigned entries: ${s.extraEntries}</div>
-    </div>`;
-  }).join('');
-
-  const cardItem = d => {
-    const st = dutyStatusInfo(d, t);
-    return `<div class="duty-card ${d[1] === U ? 'me' : ''} ${st.cardClass}">
-      <div class="duty-card-top">
-        <div><b>${esc(d[1])}${d[1] === U ? ' (You)' : ''}</b><div class="duty-card-dates">${fmt(d[2])} → ${fmt(d[3])}</div></div>
-        <span class="badge ${st.badgeClass}">${st.badgeText}</span>
-      </div>
-      <div class="duty-card-sub">${esc(st.detail)}</div>
-    </div>`;
-  };
-
-  wrap(`${bar}
-  <div class="card">
-    <div class="p-head"><div><h3>Bazar Comparison (টাকা ও দিন)</h3><p class="sub" style="margin:0">Who spent more, for how many days, and entry count.<span class="bn-note">কে কত টাকার বাজার করেছেন, কয়দিন করেছেন এবং কয়টি এন্ট্রি দিয়েছেন তার সহজ চিত্র।</span></p></div>${rulesBtn('duty')}</div>
-    <div class="graph-box">
-      <div class="graph-head"><b>Amount & Days Bar</b><span style="font-size:12px;color:#64748b">Highest = 100%</span></div>
-      ${graphHtml || '<div class="empty">No bazar data yet</div>'}
-    </div>
-    ${unassignedWithBazar.length ? `<div class="alert info" style="margin-top:8px"><div><b>Unassigned Member Bazar (ডিউটি ছাড়া বাজার):</b> ${unassignedWithBazar.map(u => `${esc(u.name)} (${tk(u.amount)}, ${u.days}d, ${u.totalEntries} entry)`).join(' · ')}<span class="bn-sub">যাদের বাজার ডিউটি অ্যাসাইন করা হয়নি কিন্তু তারা বাজার করেছেন, তাদের হিসাবও এখানে যুক্ত হয়েছে।</span></div></div>` : ''}
-  </div>
-
-  <div class="card">
-    <h3>Running Now (চলছে)</h3>
-    ${running.length ? running.map(cardItem).join('') : '<div class="empty">No active bazar duty today</div>'}
-  </div>
-
-  <div class="card">
-    <h3>Upcoming Turns (কার পালা সামনে)</h3>
-    ${upcoming.length ? upcoming.map(cardItem).join('') : '<div class="empty">No upcoming turns scheduled</div>'}
-  </div>
-
-  <div class="card">
-    <h3>Completed Turns (কার বাজার শেষ)</h3>
-    ${doneDuties.length ? doneDuties.slice().reverse().map(cardItem).join('') : '<div class="empty">No completed turns yet</div>'}
-  </div>`);
-}
-
-// ---------- Member Category: Requests & Past Reports ----------
-async function vMemberAcc() {
-  const bar = `<div class="card"><h2>Requests & History</h2><div class="optbar">${[['req', 'Requests & Advance'], ['past', 'Past Reports']].map(x => `<button class="optbtn ${ACC_SUB === x[0] ? 'on' : ''}" onclick="ACC_SUB='${x[0]}';vMemberAcc()">${x[1]}</button>`).join('')}</div></div>`;
-  if (ACC_SUB === 'past') return vPast(bar);
-  return vReq(bar);
-}
-
-// ---------- Clean Report with Clear Action Buttons ----------
-async function vRep() {
-  let d; try { d = await rc('report', U, P, TOK); } catch (e) { return err(e); }
-  d = applyCarryForwardToReport(d);
-  D = d;
-  const finalSettle = getFinalSettle();
-
-  if (!d.ok) {
-    const settleCard = finalSettle ? renderFinalSettlementCard(finalSettle, ROLE === 'M' ? null : U) : '';
-    return wrap(`${settleCard}<div class="card empty"><h2>Mess Not Started</h2><p>Start a mess cycle or view past reports.<span class="bn-note">নতুন মেস সাইকেল শুরু করুন অথবা পুরোনো রিপোর্ট দেখুন।</span></p><button class="btn" onclick="go('${ROLE === 'M' ? 'info' : 'acc'}', 'past')">Open Past Reports</button></div>`);
-  }
-  NAMES = Object.keys(d.m);
-
-  if (ROLE === 'M' && MGR_DETAIL_IDX !== null && NAMES[MGR_DETAIL_IDX] !== undefined) {
-    return wrap(`<div class="flex no-print" style="margin-bottom:10px"><button class="btn sec sm" onclick="MGR_DETAIL_IDX=null;vRep()">← Back to Report</button><button class="btn sm" onclick="share(${MGR_DETAIL_IDX})">Copy Summary</button></div>` + detail(MGR_DETAIL_IDX));
-  }
-
-  const isClosed = !!d.cfg.End || !!ME.messEnded;
-  const finalCard = isClosed && finalSettle ? renderFinalSettlementCard(finalSettle, ROLE === 'M' ? null : U) : '';
-
-  const headerCard = `<div class="card">
-    <div class="p-head">
-      <div><h2>Monthly Report</h2><p class="sub" style="margin:0">${fmt(d.cfg.Start)} – ${d.cfg.End ? fmt(d.cfg.End) : 'Running'} (${d.days}d)</p></div>
-      <div style="display:flex;gap:6px;align-items:center"><span class="badge ${d.cfg.End ? 'gray' : 'pos'}">${d.cfg.End ? 'Closed' : 'Active'}</span>${rulesBtn('rep')}</div>
-    </div>
-    <div class="tiles">
-      <div class="tile"><span>Total Bazar</span><b>${tk(d.tb)}</b></div>
-      <div class="tile"><span>Total Meals</span><b>${f(d.tm)}</b></div>
-      <div class="tile"><span>Meal Rate</span><b>${tk(d.rate)}</b></div>
-      <div class="tile"><span>Fixed Bills</span><b>${tk(d.fixed)}</b></div>
-      <div class="tile"><span>Total Deposits</span><b>${tk(d.td)}</b></div>
-      <div class="tile"><span>Members</span><b>${d.cnt}</b></div>
-    </div>
-    <div class="flex no-print" style="margin-top:12px">
-      <button class="btn sec" style="margin:0" onclick="downloadCurrentReportCSV()">⬇️ Download CSV</button>
-      <button class="btn sec" style="margin:0" onclick="window.print()">🖨️ Print / PDF</button>
-    </div>
-  </div>`;
-
-  if (ROLE !== 'M') {
-    const myIdx = NAMES.indexOf(U) >= 0 ? NAMES.indexOf(U) : 0;
-    const x = D.m[NAMES[myIdx]], isPos = x.bal >= 0, exp = x.mealCost + x.share + (x.fine || 0);
-    const mySummaryCard = `<div class="card">
-      <h3>My Balance Summary</h3>
-      <div class="banner ${isPos ? 'pos' : 'neg'}">
-        <span>${isPos ? 'Receivable (+) · পাবেন' : 'Payable (−) · দিবেন'}</span>
-        <b>${isPos ? '+' : '−'}${tk(Math.abs(x.bal))}</b>
-      </div>
-      <div class="tiles">
-        <div class="tile"><span>Total Meals</span><b>${f(x.meals + x.guest)}</b></div>
-        <div class="tile"><span>Meal Cost</span><b>${tk(x.mealCost)}</b></div>
-        <div class="tile"><span>Fixed Share</span><b>${tk(x.share)}</b></div>
-        <div class="tile"><span>Fines</span><b>${tk(x.fine || 0)}</b></div>
-        <div class="tile"><span>Deposits / Adv</span><b>${tk(x.dep)}</b></div>
-        <div class="tile"><span>My Bazar</span><b>${tk(x.bazar)} (${x.bl.length}d)</b></div>
-      </div>
-      <div class="flex no-print" style="margin-top:12px">
-        <button class="btn" style="margin:0" onclick="SHOW_MY_DETAIL=!SHOW_MY_DETAIL;vRep()">${SHOW_MY_DETAIL ? 'Hide Statement' : 'Full Statement'}</button>
-        <button class="btn sec" style="margin:0" onclick="share(${myIdx})">Copy Summary</button>
-      </div>
-    </div>`;
-    wrap(finalCard + headerCard + mySummaryCard + (SHOW_MY_DETAIL ? detail(myIdx) : ''));
-    return;
-  }
-
-  const preCloseCard = `<div class="card">
-    <h3>Member Balances (+ / −)</h3>
-    <p class="sub">(+) Receivable · (−) Payable</p>
-    ${NAMES.map((n, i) => {
-      const x = d.m[n], p = x.bal >= 0;
-      return `<div class="row"><div><b>${esc(n)}</b><small>Meals: ${f(x.meals + x.guest)} · Dep: ${tk(x.dep)} · Fine: ${tk(x.fine || 0)}</small></div><div style="display:flex;gap:6px;align-items:center"><span class="badge ${p ? 'pos' : 'neg'}">${p ? '+' : '−'}${tk(Math.abs(x.bal))}</span><button class="btn sm sec" onclick="MGR_DETAIL_IDX=${i};vRep()">Statement</button></div></div>`;
-    }).join('') || '<div class="empty">No members</div>'}
-    <div class="flex no-print" style="margin-top:12px">
-      ${!isClosed ? `<button class="btn red" style="margin:0" onclick="closeMessNow()">End Mess</button>` : ''}
-      <button class="btn sec" style="margin:0" onclick="MGR_INFO_SUB='past';go('info')">Past Reports</button>
-    </div>
-  </div>`;
-
-  wrap(finalCard + headerCard + preCloseCard);
-}
-
-function renderFinalSettlementCard(snap, onlyMember) {
-  if (!snap || !snap.members) return '';
-  const entries = onlyMember ? (snap.members[onlyMember] ? [[onlyMember, snap.members[onlyMember]]] : []) : Object.keys(snap.members).map(k => [k, snap.members[k]]);
-  if (!entries.length) return '';
-  window._lastRenderedSnap = snap;
-  return `<div class="card" style="border-color:#0f766e">
-    <div class="p-head"><div><h2>Final Settlement</h2><p class="sub" style="margin:0">${fmt(snap.periodStart)} – ${fmt(snap.periodEnd)} · Bazar & notices cleared.<span class="bn-note">মেস শেষ হওয়ার চূড়ান্ত হিসাব—রিপোর্ট ডাউনলোড করুন।</span></p></div><span class="badge pos">Settled</span></div>
-    <div class="table-wrap"><table><tr><th>Member</th><th>Meals</th><th>Expense</th><th>Credit</th><th>Balance</th></tr>
-      ${entries.map(([name, m]) => {
-        const isPos = Number(m.bal || 0) >= 0, exp = Number(m.mealCost || 0) + Number(m.share || 0) + Number(m.fine || 0), cred = Number(m.dep || 0) + Number(m.bazar || 0) + Number(m.open || 0);
-        return `<tr><td><b>${esc(name)}</b></td><td>${f(Number(m.meals || 0) + Number(m.guest || 0))}</td><td>${tk(exp)}</td><td>${tk(cred)}</td><td><span class="badge ${isPos ? 'pos' : 'neg'}">${isPos ? '+' : '−'}${tk(Math.abs(Number(m.bal || 0)))}</span></td></tr>`;
-      }).join('')}
-    </table></div>
-    <div class="flex no-print" style="margin-top:12px">
-      <button class="btn" style="margin:0" onclick="downloadSettlementCSV(window._lastRenderedSnap, ${onlyMember ? `'${esc(onlyMember)}'` : 'null'})">⬇️ Download CSV</button>
-      <button class="btn sec" style="margin:0" onclick="window.print()">🖨️ Print / PDF</button>
-    </div>
-  </div>`;
-}
-
-async function vPast(bar = '') {
-  const list = getArchived();
-  if (!list.length) return wrap(`${bar}<div class="card empty"><h3>Past Reports</h3><p>No closed cycle archives saved yet.<span class="bn-note">এখনও কোনো বন্ধ হওয়া মাসের আর্কাইভ রিপোর্ট নেই।</span></p></div>`);
-  if (!list[SELECTED_PAST_IDX]) SELECTED_PAST_IDX = 0;
-  const curSnap = list[SELECTED_PAST_IDX];
-  window._curPastSnap = curSnap;
-  const mKeys = Object.keys(curSnap.members || {});
-  const visibleKeys = ROLE === 'M' ? mKeys : (curSnap.members[U] ? [U] : mKeys);
-
-  wrap(`${bar}<div class="card">
-    <h3>Past Cycles</h3>
-    <div class="optbar">${list.map((s, idx) => `<button class="optbtn ${idx === SELECTED_PAST_IDX ? 'on' : ''}" onclick="SELECTED_PAST_IDX=${idx};vPast()">${fmt(s.periodStart)} – ${fmt(s.periodEnd)}</button>`).join('')}</div>
-  </div>
-  <div class="card">
-    <div class="p-head"><div><h3>${fmt(curSnap.periodStart)} – ${fmt(curSnap.periodEnd)}</h3><p class="sub" style="margin:0">Closed ${fmt(curSnap.closedAt)} · ${curSnap.days}d</p></div><span class="badge gray">Archived</span></div>
-    <div class="tiles">
-      <div class="tile"><span>Total Bazar</span><b>${tk(curSnap.tb)}</b></div>
-      <div class="tile"><span>Total Meals</span><b>${f(curSnap.tm)}</b></div>
-      <div class="tile"><span>Meal Rate</span><b>${tk(curSnap.rate)}</b></div>
-      <div class="tile"><span>Fixed Bills</span><b>${tk(curSnap.fixed)}</b></div>
-    </div>
-    <div class="rep-sec"><h4>Balances (+ / −)</h4><div class="table-wrap"><table><tr><th>Member</th><th>Meals</th><th>Expense</th><th>Balance</th></tr>
-      ${visibleKeys.map(n => { const x = curSnap.members[n], p = Number(x.bal || 0) >= 0; return `<tr><td><b>${esc(n)}</b></td><td>${f(Number(x.meals || 0) + Number(x.guest || 0))}</td><td>${tk(Number(x.mealCost || 0) + Number(x.share || 0) + Number(x.fine || 0))}</td><td><span class="badge ${p ? 'pos' : 'neg'}">${p ? '+' : '−'}${tk(Math.abs(Number(x.bal || 0)))}</span></td></tr>`; }).join('')}
-    </table></div></div>
-    <div class="flex no-print" style="margin-top:12px">
-      <button class="btn" style="margin:0" onclick="downloadSettlementCSV(window._curPastSnap, ${ROLE === 'M' ? 'null' : `'${esc(U)}'`})">⬇️ Download CSV</button>
-      <button class="btn sec" style="margin:0" onclick="window.print()">🖨️ Print / PDF</button>
-    </div>
-  </div>`);
-}
-
-function detail(i) {
-  const n = NAMES[i], x = D.m[n], p = x.bal >= 0, exp = x.mealCost + x.share + (x.fine || 0);
-  return `<div class="card">
-    <div class="p-head"><div><h2>${esc(n)} — Statement</h2><p class="sub" style="margin:0">${fmt(D.cfg.Start)} to ${D.cfg.End ? fmt(D.cfg.End) : 'Today'}</p></div><span class="badge ${p ? 'pos' : 'neg'}">${p ? 'Receivable (+)' : 'Payable (−)'}</span></div>
-    <div class="banner ${p ? 'pos' : 'neg'}"><span>${p ? 'Net Receivable (+)' : 'Net Payable (−)'}</span><b>${p ? '+' : '−'}${tk(Math.abs(x.bal))}</b></div>
-    <div class="rep-sec"><h4>Meals & Expenses</h4><div class="table-wrap"><table>
-      <tr><td>Meals (${f(x.meals)}) + Guest (${f(x.guest)})</td><td><b>${f(x.meals + x.guest)}</b></td></tr>
-      <tr><td>Meal Cost (× ${tk(D.rate)})</td><td><b>${tk(x.mealCost)}</b></td></tr>
-      <tr><td>Fixed Bills Share</td><td><b>${tk(x.share)}</b></td></tr>
-      <tr><td>Fines</td><td><b>${tk(x.fine || 0)}</b></td></tr>
-      <tr><td>Total Expense</td><td><b>${tk(exp)}</b></td></tr>
-    </table></div></div>
-    <div class="rep-sec"><h4>Balance Breakdown</h4><div class="table-wrap"><table>
-      <tr><td>Previous Due / Opening</td><td>${x.open >= 0 ? '+' : '−'}${tk(Math.abs(x.open || 0))}</td></tr>
-      <tr><td>Deposits / Advance</td><td>+${tk(x.dep)}</td></tr>
-      <tr><td>Bazar Spent (${x.bl.length}d)</td><td>+${tk(x.bazar)}</td></tr>
-      <tr><td>Less: Expense</td><td>−${tk(exp)}</td></tr>
-      <tr><td><b>Final Balance</b></td><td><b>${p ? '+' : '−'}${tk(Math.abs(x.bal))}</b></td></tr>
-    </table></div></div>
-    <div class="rep-sec"><h4>Bazar Log (${x.bl.length}d)</h4>${x.bl.length ? `<div class="table-wrap"><table><tr><th>Date</th><th>Items</th><th>Amount</th></tr>${x.bl.map(r => `<tr><td>${fmt(r[0])}</td><td>${esc(r[2]) || '-'}</td><td>${tk(r[1])}</td></tr>`).join('')}</table></div>` : '<div class="empty">No bazar entries</div>'}</div>
-    <div class="flex no-print" style="margin-top:12px"><button class="btn" style="margin:0" onclick="share(${i})">Copy Summary</button><button class="btn sec" style="margin:0" onclick="downloadCurrentReportCSV()">⬇️ CSV</button><button class="btn sec" style="margin:0" onclick="window.print()">🖨️ PDF</button></div>
-  </div>`;
-}
-
-function share(i) {
-  const n = NAMES[i], x = D.m[n], exp = x.mealCost + x.share + (x.fine || 0);
-  const t = `*${n} - Mess Statement*\nMeals: ${x.meals + x.guest} (${tk(x.mealCost)}) | Fixed: ${tk(x.share)} | Fine: ${tk(x.fine || 0)} | Expense: ${tk(exp)}\nDeposits: ${tk(x.dep)} | Bazar: ${tk(x.bazar)}\n*${x.bal >= 0 ? 'Receivable' : 'Payable'}: ${x.bal >= 0 ? '+' : '-'}${tk(Math.abs(x.bal))}*`;
-  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Copied')).catch(() => prompt('Copy:', t));
-}
-
-// ---------- Contacts & Setup ----------
-async function vDir(bar = '') {
-  let l = null;
-  try { [ME, l] = await Promise.all([rc('me', U, P, TOK), ROLE === 'M' ? M('lists').catch(() => null) : Promise.resolve(null)]); } catch (e) { return err(e); }
-  const c = ME.contacts || { managerName: 'Mess Manager', managerPhone: '', cookPhone: '', members: [] };
-  const extra = getExtraContacts();
-  const list = [
-    { name: c.managerName || 'Mess Manager', roleLabel: 'Manager', phone: c.managerPhone || '', canDel: false },
-    { name: 'Buwa / Cook', roleLabel: 'Cook', phone: c.cookPhone || '', canDel: false }
-  ].concat(extra.map((ex, idx) => ({ name: ex.name, roleLabel: ex.role || 'Staff', phone: ex.phone || '', canDel: true, extraIdx: idx })))
-   .concat((c.members || []).map((m, idx) => ({ name: m.name, roleLabel: `Member #${idx + 1}`, phone: m.phone || '', canDel: false })));
-
-  const setupCard = ROLE === 'M' ? `<div class="card">
-    <h3>Contacts Setup</h3>
-    <label>Manager Name</label><input id="cmn" value="${esc((l && l.cfg && l.cfg.ManagerName) || c.managerName || 'Mess Manager')}">
-    <label>Manager Phone</label><input id="cmp" type="tel" maxlength="14" placeholder="Example: 017XXXXXXXX" value="${esc((l && l.cfg && l.cfg.ManagerPhone) || c.managerPhone || '')}">
-    <label>Buwa / Cook Phone</label><input id="ccp" type="tel" maxlength="14" placeholder="Example: 017XXXXXXXX" value="${esc((l && l.cfg && l.cfg.CookPhone) || c.cookPhone || '')}">
-    <button class="btn" onclick="svContactsFromDir()">Save Contacts</button>
-    <div class="adv-box">
-      <h4>Add Extra Contact</h4>
-      <label>Role</label><input id="ex_role" placeholder="Example: Electrician / Plumber">
-      <label>Name</label><input id="ex_name" placeholder="Example: Karim">
-      <label>Phone</label><input id="ex_phone" type="tel" maxlength="14" placeholder="Example: 017XXXXXXXX">
-      <button class="btn sec" onclick="addExtraContact()">+ Add Contact</button>
-    </div>
-  </div>` : '';
-
-  wrap(`${bar}<div class="card"><h2>Contacts</h2><div class="table-wrap"><table>
-    ${list.map(item => `<tr><td><b>${esc(item.name)}</b><br><small style="color:var(--m)">${esc(item.roleLabel)}</small></td><td><div style="display:flex;gap:6px;justify-content:flex-end;align-items:center">${item.phone ? `<a class="call-btn" href="tel:${esc(item.phone)}">📞 ${esc(item.phone)}</a>` : '<span class="sub">-</span>'}${ROLE === 'M' && item.canDel ? `<button class="btn sm red" onclick="delExtraContact(${item.extraIdx})">×</button>` : ''}</div></td></tr>`).join('')}
-  </table></div><button class="btn sec" onclick="clearPhoneLocalCacheOnly()">🔄 Sync / Clear Phone Cache</button></div>${setupCard}`);
-}
-
-function svContactsFromDir() {
-  M('contacts', { managerName: $('#cmn').value, managerPhone: $('#cmp').value, cookPhone: $('#ccp').value }).then(async () => { toast('Contacts saved'); I = stamp(await run('init')); VC = {}; vDir(); }).catch(err);
-}
-function addExtraContact() {
-  const role = ($('#ex_role').value || '').trim() || 'Contact', name = ($('#ex_name').value || '').trim(), phone = ($('#ex_phone').value || '').trim();
-  if (!name || !phone) return toast('Enter name and phone', 1);
-  const list = getExtraContacts(); list.push({ role, name, phone }); saveExtraContacts(list); toast('Added'); vDir();
-}
-function delExtraContact(idx) {
-  const list = getExtraContacts(); list.splice(idx, 1); saveExtraContacts(list); toast('Removed'); vDir();
-}
-
-// ---------- Manager Categories ----------
-const M = (act, d) => READ_ACTS.indexOf(act) >= 0 ? rc('mgr', U, P, act, d, TOK) : run('mgr', U, P, act, d, TOK);
-
-function vEnt() {
-  const bar = `<div class="card"><h2>Entries</h2><div class="optbar">${[['dep', 'Deposit'], ['baz', 'Bazar'], ['off', 'Meal Off'], ['guest', 'Guest'], ['logs', 'Logs']].map(x => `<button class="optbtn ${ENT_MODE === x[0] ? 'on' : ''}" onclick="ENT_MODE='${x[0]}';vEnt()">${x[1]}</button>`).join('')}</div></div>`;
-  if (ENT_MODE === 'baz') return form('baz', bar, false, 'bazar');
-  if (ENT_MODE === 'off') return form('off', bar, false, 'off');
-  if (ENT_MODE === 'guest') return form('guest', bar, false, 'guest');
-  if (ENT_MODE === 'logs') return vLogs(bar);
-  return form('dep', bar, false, 'req');
-}
-
-async function vLogs(bar) {
-  let e; try { e = (await M('lists')).ent; } catch (x) { return err(x); }
-  const T = {MealOff: 'Meal Off', Guests: 'Guest Meals', Bazar: 'Bazar', Deposits: 'Deposits'};
-  const cell = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? fmt(v) : v === 'L' ? SH.L : v === 'D' ? SH.D : esc(v);
-  wrap(bar + Object.keys(e).map(k => `<div class="card"><h3>${T[k]}</h3>${e[k].length ? `<div class="table-wrap"><table>${e[k].map(r => `<tr><td>${r.slice(2).filter(v => v !== '').map(cell).join(' · ')}</td><td><button class="btn sm red" onclick="del('${k}','${r[0]}')">Delete</button></td></tr>`).join('')}</table></div>` : '<div class="empty">No entries</div>'}</div>`).join(''));
-}
-const del = (s, id) => confirm('Delete this entry?') && M('del', {sheet: s, id: id}).then(() => { toast('Deleted'); vEnt(); }).catch(err);
-
-function vDB() {
-  const bar = `<div class="card"><h2>Duty & Fines</h2><div class="optbar">${[['duty', 'Bazar Duty'], ['fines', 'Fines'], ['dues', 'Dues & Freeze'], ['bill', 'Fixed Bills'], ['adv', 'Request Advance']].map(x => `<button class="optbtn ${DB_MODE === x[0] ? 'on' : ''}" onclick="DB_MODE='${x[0]}';vDB()">${x[1]}</button>`).join('')}</div></div>`;
-  if (DB_MODE === 'fines') return vFines(bar);
-  if (DB_MODE === 'dues') return vDuesBoard(bar);
-  if (DB_MODE === 'bill') return vBill(bar);
-  if (DB_MODE === 'adv') return vAdv(bar);
-  return vDuty(bar);
-}
-
-async function vFines(bar = '') {
-  let list = [];
-  try { list = await M('fines'); } catch (e) { return err(e); }
-  wrap(`${consumeSavedBanner()}${bar}<div class="card">
-    <h3>Impose Fine on Member</h3>
-    <p class="sub">Fines are added to the member's expense and shown in reports.<span class="bn-note">মেম্বারের ওপর ফাইন দিলে তা খরচে যুক্ত হবে এবং রিপোর্টে দেখা যাবে।</span></p>
-    <label>Member</label><select id="fn_m">${I.names.map(n => `<option>${esc(n)}</option>`).join('')}</select>
-    <label>Fine Amount (৳)</label><input id="fn_a" type="number" inputmode="decimal" min="1" placeholder="Example: 100">
-    <label>Reason (কারণ)</label><input id="fn_r" maxlength="200" placeholder="Example: Late meal update / rule violation">
-    <button class="btn red" onclick="addFineNow()">Apply Fine</button>
-  </div>
-  <div class="card">
-    <h3>Fine History (${list.length})</h3>
-    ${list.length ? list.map(r => `<div class="row"><div><b>${esc(r[2])}</b> — <b style="color:#dc2626">${tk(r[3])}</b><small>${esc(r[4] || '-')} · ${fmt(r[6] || String(r[1] || '').slice(0, 10))}</small></div><button class="btn sm red" onclick="delFineNow('${esc(r[0])}')">Remove</button></div>`).join('') : '<div class="empty">No fines recorded</div>'}
-  </div>`);
-}
-
-function addFineNow() {
-  if (SUBMITTING) return;
-  const member = $('#fn_m').value;
-  const amount = Number($('#fn_a').value);
-  const reason = ($('#fn_r').value || '').trim();
-  if (!member || !(amount > 0) || !reason) return toast('Select member, amount, and reason', 1);
-  SUBMITTING = true;
-  M('fineAdd', { member, amount, reason, publicMsg: `৳${amount} fine on ${member} (${reason}).` }).then(() => {
-    SUBMITTING = false;
-    VC = {};
-    setSavedBanner('Fine Applied!', 'ফাইন যুক্ত হয়েছে!', `${member} · ${tk(amount)} · ${reason}`);
-    toast('Fine applied');
-    vDB();
-  }).catch(e => { SUBMITTING = false; err(e); });
-}
-
-function delFineNow(id) {
-  if (!confirm('Remove this fine?')) return;
-  M('fineDel', { id }).then(() => { VC = {}; toast('Fine removed'); vDB(); }).catch(err);
-}
-
-async function vDuesBoard(bar = '') {
-  let rep, l;
-  try { [rep, l] = await Promise.all([rc('report', U, P, TOK), M('lists')]); } catch (e) { return err(e); }
-  rep = applyCarryForwardToReport(rep);
-  const t = ME.today || I.today, graceRows = (l && l.grace) || [];
-  if (!rep || !rep.ok || !rep.m) return wrap(`${bar}<div class="card empty"><h3>Dues & Freeze</h3><p>Start a mess cycle first.</p></div>`);
-
-  const members = Object.keys(rep.m), dueList = [], advList = [];
-  members.forEach(name => {
-    const x = rep.m[name], gEntry = graceRows.filter(g => g[0] === name).slice(-1)[0];
-    const daysLeft = gEntry && gEntry[2] >= t ? dayGap(t, gEntry[2]) : null;
-    if (x.bal < 0 || x.due > 0) dueList.push({ name, dueAmt: Math.abs(x.bal < 0 ? x.bal : x.due), prevOpen: x.open, blocked: x.blocked, graceUntil: gEntry ? gEntry[2] : '', daysLeft });
-    else advList.push({ name, advAmt: x.bal, prevOpen: x.open });
-  });
-
-  wrap(`${bar}<div class="card">
-    <h3>Dues & Freeze Control</h3>
-    <p class="sub">Set grace notice days before account freeze.<span class="bn-note">বকেয়া মেম্বারের কতদিনের নোটিশ দেওয়া আছে এবং কবে ফ্রিজ হবে তা নির্ধারণ করুন।</span></p>
-    ${dueList.length ? dueList.map(item => {
-      const fBadge = item.blocked ? `<span class="badge neg">Frozen</span>` : item.daysLeft !== null ? `<span class="badge warn">${item.daysLeft}d left (until ${fmt(item.graceUntil)})</span>` : `<span class="badge gray">No notice set</span>`;
-      return `<div class="row"><div><b>${esc(item.name)}</b> — <b style="color:#dc2626">−${tk(item.dueAmt)}</b><small>Prev Due: ${item.prevOpen < 0 ? '−' + tk(Math.abs(item.prevOpen)) : '৳0'}</small><div style="margin-top:4px">${fBadge}</div></div><div style="display:flex;gap:6px;align-items:center"><select id="gr_days_${esc(item.name)}" style="width:auto;min-height:38px;padding:5px 8px;font-size:13px"><option value="1">1d Notice</option><option value="2">2d Notice</option><option value="3" selected>3d Notice</option><option value="5">5d Notice</option><option value="7">7d Notice</option><option value="0">Freeze Now</option></select><button class="btn sm" onclick="setMemberGraceDays('${esc(item.name)}')">Apply</button></div></div>`;
-    }).join('') : '<div class="empty">No unpaid dues</div>'}
-  </div>
-  <div class="card"><h3>Advance / Positive Balances (+)</h3>${advList.length ? advList.map(item => `<div class="row"><div><b>${esc(item.name)}</b><small>Current net balance</small></div><span class="badge pos">+${tk(item.advAmt)}</span></div>`).join('') : '<div class="empty">None</div>'}</div>`);
-}
-
-function setMemberGraceDays(memberName) {
-  const el = document.getElementById('gr_days_' + memberName);
-  const days = el ? Number(el.value) : 0;
-  M('graceSet', { member: memberName, days }).then(() => { toast(days > 0 ? `${days}d notice set` : `Frozen`); VC = {}; vDB(); }).catch(err);
-}
-
-function vNC() {
-  const m = window._ncMode || 'nt';
-  const bar = `<div class="card"><h2>Notices & Cycle</h2><div class="optbar">${[['nt', 'Notices'], ['mo', 'Mess Closure'], ['set', 'Cycle & Reset']].map(x => `<button class="optbtn ${m === x[0] ? 'on' : ''}" onclick="window._ncMode='${x[0]}';vNC()">${x[1]}</button>`).join('')}</div></div>`;
-  if (m === 'set') return vSet(bar);
-  return vAnn(bar, m);
-}
-
-function vMgrInfo() {
-  const bar = `<div class="card"><h2>Members & Info</h2><div class="optbar">${[['mem', 'Members'], ['dir', 'Contacts'], ['past', 'Past Reports']].map(x => `<button class="optbtn ${MGR_INFO_SUB === x[0] ? 'on' : ''}" onclick="MGR_INFO_SUB='${x[0]}';vMgrInfo()">${x[1]}</button>`).join('')}</div></div>`;
-  if (MGR_INFO_SUB === 'dir') return vDir(bar);
-  if (MGR_INFO_SUB === 'past') return vPast(bar);
-  return vMem(bar);
-}
-
-async function vMem(bar = '') {
-  let l, rep;
-  try { [l, rep] = await Promise.all([M('lists'), rc('report', U, P, TOK).catch(() => null)]); } catch (e) { return err(e); }
-  rep = applyCarryForwardToReport(rep);
-  LM = l.members || [];
-  const pend = LM.map((r, i) => [r, i]).filter(x => x[0][2] === 'Pending');
-  const act = LM.map((r, i) => [r, i]).filter(x => x[0][2] !== 'Pending');
-  if (!LM[SEL_MEM_IDX] && act.length) SEL_MEM_IDX = act[0][1];
-  const selRow = LM[SEL_MEM_IDX] || null;
-  const selStats = selRow && rep && rep.ok && rep.m && rep.m[selRow[0]] ? rep.m[selRow[0]] : null;
-
-  wrap(`${bar}
-  ${pend.length ? `<div class="card"><h3>Pending Approvals (${pend.length})</h3>${pend.map(([r, i]) => `<div class="row"><div><b>${esc(r[0])}</b><small>${esc(r[3] || '-')}</small></div><div style="display:flex;gap:6px"><button class="btn sm" onclick="appr(${i},'approve')">Approve</button><button class="btn sm red" onclick="appr(${i},'reject')">Reject</button></div></div>`).join('')}</div>` : ''}
-  <div class="card"><h3>Members (${act.length})</h3>
-    ${act.map(([r, i]) => `<div style="border-bottom:1px solid var(--b);padding:9px 0">
-      <div style="font-weight:700;margin-bottom:6px">${esc(r[0])}</div>
-      <div class="flex">
-        <input id="mph${i}" value="${esc(r[3] || '')}" placeholder="017..." maxlength="14">
-        <input id="mp${i}" value="${esc(r[1])}" maxlength="4" inputmode="numeric" style="max-width:78px">
-        <select id="ma${i}" style="max-width:105px"><option value="Yes" ${r[2] === 'Yes' ? 'selected' : ''}>Active</option><option value="No" ${r[2] === 'No' ? 'selected' : ''}>Inactive</option></select>
-        <button class="btn sm" style="flex:0 0 auto" onclick="svMem(${i})">Save</button>
-      </div>
-    </div>`).join('') || '<div class="empty">No members</div>'}
-  </div>
-  <div class="card"><h3>Member Balance & Status</h3>
-    <div class="mem-roster">${act.map(([r, i]) => {
-      const mRep = rep && rep.ok && rep.m && rep.m[r[0]];
-      const balTxt = mRep ? ((mRep.bal >= 0 ? '+' : '−') + tk(Math.abs(mRep.bal))) : '-';
-      return `<div class="mem-roster-row ${SEL_MEM_IDX === i ? 'sel' : ''}" onclick="SEL_MEM_IDX=${i};vMgrInfo()"><div><b>${esc(r[0])}</b><small>${esc(r[3] || '-')} · ${balTxt}</small></div><span class="badge ${r[2] === 'Yes' ? 'pos' : 'gray'}">${r[2] === 'Yes' ? 'Active' : 'Inactive'}</span></div>`;
-    }).join('')}</div>
-    ${selRow ? `<div class="adv-box"><b>${esc(selRow[0])}</b>${selStats ? `<div class="tiles" style="margin-top:8px"><div class="tile"><span>Meals</span><b>${f(selStats.meals + selStats.guest)}</b></div><div class="tile"><span>Balance</span><b>${selStats.bal >= 0 ? '+' : '−'}${tk(Math.abs(selStats.bal))}</b></div></div>` : ''}<div class="flex" style="margin-top:8px"><button class="btn sm sec" onclick="toggleMemActive(${SEL_MEM_IDX})">${selRow[2] === 'Yes' ? 'Set Inactive' : 'Set Active'}</button><button class="btn sm" onclick="DB_MODE='dues';go('db')">Dues & Freeze</button></div></div>` : ''}
-  </div>
-  <div class="card"><h3>Add Member</h3>
-    <label>Full Name</label><input id="nn" placeholder="Example: Karim Ahmed">
-    <label>Mobile Number</label><input id="nph" type="tel" maxlength="14" placeholder="Example: 017XXXXXXXX">
-    <label>4-Digit PIN</label><input id="np" maxlength="4" inputmode="numeric" placeholder="Example: 1234">
-    <button class="btn" onclick="addMem()">Add Member</button>
-  </div>`);
-}
-
-const appr = (i, a) => M(a, {name: LM[i][0]}).then(async () => { toast('Approved'); I = stamp(await run('init')); vMgrInfo(); }).catch(err);
-const svMem = i => M('member', {name: LM[i][0], phone: $('#mph' + i).value.trim(), pin: $('#mp' + i).value, active: $('#ma' + i).value}).then(async () => { toast('Saved'); I = stamp(await run('init')); vMgrInfo(); }).catch(err);
-const toggleMemActive = i => { const r = LM[i]; if (!r) return; M('member', {name: r[0], phone: r[3] || '', pin: r[1], active: r[2] === 'Yes' ? 'No' : 'Yes'}).then(async () => { toast('Updated'); I = stamp(await run('init')); vMgrInfo(); }).catch(err); };
-const addMem = () => M('member', {name: $('#nn').value.trim(), phone: $('#nph').value.trim(), pin: $('#np').value, active: 'Yes'}).then(async () => { toast('Added'); I = stamp(await run('init')); vMgrInfo(); }).catch(err);
-
-async function vBill(bar = '') {
-  let l; try { l = (await M('lists')).bills.slice(); } catch (e) { return err(e); }
-  while (l.length < 5) l.push(['', '']);
-  wrap(`${bar}<div class="card"><h3>Fixed Bills</h3><p class="sub">Split equally among active members.</p>${l.map((r, i) => `<label>Bill ${i + 1}</label><div class="flex"><input id="bn${i}" placeholder="Example: Wi-Fi" value="${esc(r[0])}"><input id="ba${i}" type="number" inputmode="decimal" placeholder="0" value="${esc(r[1])}"></div>`).join('')}<button class="btn" onclick="svBill(${l.length})">Save Bills</button></div>`);
-}
-const svBill = n => M('bills', {list: Array.from({length: n}, (_, i) => [$('#bn' + i).value.trim(), $('#ba' + i).value])}).then(() => toast('Bills saved')).catch(err);
-
-// ---------- Settings ----------
-async function vSet(bar = '') {
-  let l; try { l = await M('lists'); } catch (e) { return err(e); }
-  const c = l.cfg, k = l.rules;
-  wrap(`${bar}<div class="card"><h3>Cutoff Times</h3>
-    <label>Today's Dinner Cutoff</label><input type="time" id="cd" value="${k.dinner}">
-    <label>Tomorrow's Lunch Cutoff (Tonight)</label><input type="time" id="cnl" value="${k.nextLunch}">
-    <input type="hidden" id="cl" value="${k.lunch}">
-    <button class="btn" onclick="svCuts()">Save Cutoffs</button>
-  </div>
-
-  <div class="card"><h3>Mess Cycle</h3>
-    <div class="tiles"><div class="tile"><span>Start</span><b style="font-size:14px">${c.Start ? fmt(c.Start) : 'Not started'}</b></div><div class="tile"><span>End</span><b style="font-size:14px">${c.End ? fmt(c.End) : 'Running'}</b></div></div>
-    <label>Start Date</label><input type="date" id="mstart" value="${I.today}"><button class="btn" onclick="mm('start','mstart')">Start Fresh Mess</button>
-    <label>End Date</label><input type="date" id="mend" value="${I.today}"><button class="btn red" onclick="closeMessNow('mend')">End Mess & Clear Bazar/Notices</button>
-  </div>
-
-  <div class="card"><h3>Cycle & Reset Options</h3>
-    <p class="sub">Archives current month, carries (+/−) balances forward, and starts next month's meals normally.<span class="bn-note">সাধারণ নতুন মাস: আগের মাসের হিসাব আর্কাইভ করে (+/−) ব্যালেন্স রেখে পরের মাসের মিল শুরু হবে।</span></p>
-    <button class="btn sec" onclick="nm()">Start New Month (Carry Forward)</button>
-    <label>Change Manager PIN</label><input id="mpin" maxlength="4" inputmode="numeric" placeholder="New 4-digit PIN">
-    <button class="btn" onclick="cp()">Update PIN</button>
-
-    <div class="soft-reset-box">
-      <h4 style="margin:0 0 4px;color:#115e59">🔄 Reset Data (Keep Members, Phone & PIN)</h4>
-      <p class="sub" style="margin:0 0 8px;color:#134e4a">Clears meals, bazar, deposits, dues, fines, and requests so you can start fresh, while keeping all member names, numbers, and PINs.<span class="bn-note">মেম্বারদের নাম, ফোন নাম্বার ও পিন রেখে সব মিল, বাজার, ডিপোজিট, বকেয়া ও ফাইন রিসেট করে নতুনভাবে শুরু করুন।</span></p>
-      <label>Enter Manager PIN to Reset Data</label>
-      <input id="keep_mem_pin_input" type="password" maxlength="4" inputmode="numeric" placeholder="Current Manager PIN">
-      <button class="btn" onclick="doResetKeepMembers()">🔄 Reset Data & Keep Members</button>
-    </div>
-
-    <div class="danger-box">
-      <h4 style="margin:0 0 4px;color:#991b1b">⚠️ Complete Fresh Reset (Wipe Everything)</h4>
-      <p class="sub" style="margin:0 0 8px;color:#7f1d1d">Deletes ALL money/reports AND member names, phones, PINs, and rules so you start from scratch.<span class="bn-note">একদম নতুন শুরু: সব টাকা, রিপোর্ট এবং মেম্বার নাম/নাম্বার/পিন মুছে ফেলবে।</span></p>
-      <label style="color:#991b1b">Enter Manager PIN to Confirm</label>
-      <input id="reset_pin_input" type="password" maxlength="4" inputmode="numeric" placeholder="Current Manager PIN">
-      <button class="btn red" onclick="doCompleteFreshReset()">🗑️ Wipe Everything & Start Fresh</button>
-    </div>
-  </div>`);
-}
-
-async function doResetKeepMembers() {
-  const pinInput = ($('#keep_mem_pin_input') && $('#keep_mem_pin_input').value) || '';
-  if (!/^\d{4}$/.test(pinInput)) return toast('Enter your 4-digit Manager PIN first', 1);
-  if (pinInput !== String(P)) return toast('Incorrect Manager PIN', 1);
-  if (!confirm('Reset all meals, bazar, deposits, dues, and fines while keeping member names, numbers, and PINs?')) return;
-  try {
-    await M('resetKeepMembers', { confirmPin: pinInput });
-    clearPhoneLocalCacheOnly();
-    I = stamp(await run('init'));
-    toast('Data reset. Members kept.');
-    go('rep');
-  } catch (e) {
-    err(e);
-  }
-}
-
-async function doCompleteFreshReset() {
-  const pinInput = ($('#reset_pin_input') && $('#reset_pin_input').value) || '';
-  if (!/^\d{4}$/.test(pinInput)) return toast('Enter your 4-digit Manager PIN first', 1);
-  if (pinInput !== String(P)) return toast('Incorrect Manager PIN', 1);
-  if (!confirm('WARNING: This will erase ALL money records, reports, members, phones, PINs, and rules. Start completely from scratch?')) return;
-  try {
-    await M('factoryReset', { confirmPin: pinInput });
-    wipeAllLocalMessData();
-    toast('All data wiped. Starting fresh...');
-    setTimeout(() => location.reload(), 500);
-  } catch (e) {
-    err(e);
-  }
-}
-
-async function closeMessNow(dateInputId) {
-  const dtVal = (dateInputId && $('#' + dateInputId) && $('#' + dateInputId).value) || I.today;
-  if (!confirm('End mess now? Bazar schedules and notices will be cleared, keeping money reports.')) return;
-  try {
-    const rawRep = await rc('report', U, P, TOK).catch(() => null);
-    archiveCurrentCycleSnapshot(rawRep, dtVal);
-    await M('close', {date: dtVal});
-    I.end = dtVal; toast('Mess ended'); VC = {}; go('rep');
-  } catch (e) {
-    archiveCurrentCycleSnapshot(D, dtVal);
-    I.end = dtVal; toast('Mess settlement saved'); VC = {}; go('rep');
-  }
-}
-
-const mm = (a, id) => M(a, {date: $('#' + id).value}).then(async () => {
-  if (a === 'start') { clearPhoneLocalCacheOnly(); I.end = ''; }
-  I = stamp(await run('init')); toast('Updated'); vNC();
-}).catch(err);
-const svCuts = () => M('cuts', {lunch: $('#cl').value, dinner: $('#cd').value, nextLunch: $('#cnl').value}).then(async () => { toast('Saved'); I = stamp(await run('init')); vNC(); }).catch(err);
-const cp = () => M('pin', {pin: $('#mpin').value}).then(() => { P = $('#mpin').value; saveSess(); toast('PIN changed'); }).catch(err);
-const nm = () => {
-  if (!confirm('Archive current month, carry (+/−) balances forward, and start a new month?')) return;
-  archiveCurrentCycleSnapshot(D, I.today);
-  M('newMonth').then(async () => { I = stamp(await run('init')); toast('New month started'); VC = {}; go('rep'); }).catch(err);
+      const u=S.me.uid;
+      if(S.ms.some(x=>x.id===messId)){msg('You already joined this mess. / আপনি এই মেসে আগেই যুক্ত।');busy(b,false);return}
+      const bt=writeBatch(db);
+      bt.set(doc(db,'messes',messId,'members',u),{uid:u,name:S.me.name,phone:S.me.phone,role:'member',status:'pending',joinedAt:serverTimestamp()});
+      bt.set(doc(db,'users',u,'memberships',messId),{messName:name,role:'member',status:'pending'});
+      await bt.commit();S.cur=messId;S.view='mess';lastSt='pendingmember';render();
+    }catch(e){msg(errText(e));busy(b,false)}
+  },
+  async appr(d){await setStatus(d.v,{status:'approved'})},
+  async susp(d){const x=S.members.find(y=>y.id===d.v);await setStatus(d.v,{status:x.status==='suspended'?'approved':'suspended'})},
+  async role(d){const x=S.members.find(y=>y.id===d.v);await setStatus(d.v,{role:x.role==='manager'?'member':'manager'})},
+  async rej(d){await removeMember(d.v)},
+  async rm(d){if(confirm('Remove this member? / এই সদস্যকে সরাবেন?'))await removeMember(d.v)},
+  async srch(){
+    const on=$('#sr').checked,bt=writeBatch(db),n=S.mess.name;
+    bt.set(doc(db,'messes',S.cur),{searchable:on},{merge:true});
+    if(on)bt.set(doc(db,'directory',S.cur),{name:n,nameLower:n.toLowerCase(),mgr:S.me.name});else bt.delete(doc(db,'directory',S.cur));
+    try{await bt.commit()}catch(e){alert(errText(e));$('#sr').checked=!on}
+  },
+  async copy(){try{await navigator.clipboard.writeText(S.mess.code);alert('Copied / কপি হয়েছে')}catch(e){prompt('Code',S.mess.code)}},
+  wa(){const t=`Join "${S.mess.name}" on MessMate.\nMess Code: ${S.mess.code}\n${location.href.split('#')[0]}`;window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}
 };
-
-// ---------- Live Alerts, Guest Approvals & Notices ----------
-let DIS = {}, pollT, lastPend = null, lastSt = null;
-const seenKey = () => 'mess_seen_' + U, disKey = () => 'mess_dis_nt_' + U, paidAdvKey = () => 'mess_paid_adv_' + U;
-const getSeen = () => { try { return JSON.parse(localStorage.getItem(seenKey()) || '[]'); } catch (e) { return []; } };
-const addSeen = ids => { try { localStorage.setItem(seenKey(), JSON.stringify(getSeen().concat(ids).slice(-100))); } catch (e) {} };
-const getDisNt = () => { try { return JSON.parse(localStorage.getItem(disKey()) || '[]'); } catch (e) { return []; } };
-const addDisNt = id => { try { const a = getDisNt(); if (a.indexOf(id) < 0) { a.push(id); localStorage.setItem(disKey(), JSON.stringify(a.slice(-150))); } } catch (e) {} };
-const getPaidAdv = () => { try { return JSON.parse(localStorage.getItem(paidAdvKey()) || '[]'); } catch (e) { return []; } };
-const addPaidAdv = id => { if (!id) return; try { const a = getPaidAdv(); if (a.indexOf(id) < 0) { a.push(id); localStorage.setItem(paidAdvKey(), JSON.stringify(a.slice(-200))); } } catch (e) {} };
-const stMap = m => { const o = {}; (m.mine || []).forEach(r => o[r[0]] = r[8] + '|' + (r[9] || '')); return o; };
-const reqText = r => r[3] === 'pay' ? tk(r[4]) + ' advance request' : r[3] === 'late_guest' ? 'Late guest meal request' : r[3] === 'grace' ? 'Grace request' : 'Request ("' + r[7] + '")';
-
-function syncSettledAdvances(m) {
-  if (!m) return;
-  const paidIds = new Set(getPaidAdv());
-  (m.mine || []).forEach(r => { if (r[3] === 'pay' && r[8] === 'Approved' && r[10]) paidIds.add(String(r[10])); });
-  try { localStorage.setItem(paidAdvKey(), JSON.stringify(Array.from(paidIds).slice(-200))); } catch (e) {}
-  if (Array.isArray(m.adv)) m.adv = m.adv.filter(a => String(a[5] || '').toLowerCase() !== 'paid' && !paidIds.has(String(a[0])));
+async function setStatus(uid,patch){
+  const x=S.members.find(y=>y.id===uid),m=my();
+  try{
+    const bt=writeBatch(db);
+    bt.set(doc(db,'messes',S.cur,'members',uid),patch,{merge:true});
+    bt.set(doc(db,'users',uid,'memberships',S.cur),{messName:m.messName,role:patch.role||x.role,status:patch.status||x.status},{merge:true});
+    await bt.commit();
+  }catch(e){alert(errText(e))}
 }
-
-function afterLogin() {
-  syncSettledAdvances(ME);
-  lastPend = ROLE === 'M' ? ME.pending : null;
-  lastSt = ROLE === 'U' ? stMap(ME) : null;
-  setBell(); renderAlerts(); showModal(); startPoll();
+async function removeMember(uid){
+  try{const bt=writeBatch(db);bt.delete(doc(db,'messes',S.cur,'members',uid));bt.delete(doc(db,'users',uid,'memberships',S.cur));await bt.commit()}catch(e){alert(errText(e))}
 }
-function setBell() {
-  if (ROLE !== 'M') return;
-  const n = ME.pending || 0;
-  $('#bell').style.display = ''; $('#bc').textContent = n; $('#bc').style.display = n ? '' : 'none';
-  document.title = (n ? '(' + n + ') ' : '') + 'Mess Manager';
-}
-const newIds = (a, b) => { const old = (a || []).map(x => x[0]); return (b || []).some(x => old.indexOf(x[0]) < 0); };
-
-function startPoll() {
-  clearInterval(pollT);
-  pollT = setInterval(async () => {
-    if (document.hidden) return;
-    try {
-      const m = await runQ('me', U, P, TOK);
-      syncSettledAdvances(m);
-      if (ROLE === 'M') {
-        if (lastPend !== null && m.pending > lastPend) toast('New request received');
-        lastPend = m.pending;
-      } else {
-        let shouldShowModal = false;
-        const s = stMap(m);
-        Object.keys(s).forEach(id => {
-          const prevVal = lastSt ? lastSt[id] : null;
-          if (prevVal !== null && prevVal !== s[id]) {
-            const stOnly = s[id].split('|')[0];
-            toast('Request updated: ' + stOnly);
-            shouldShowModal = true;
-          }
-        });
-        lastSt = s;
-        if (!m.messEnded && (newIds(ME.adv, m.adv) || newIds(ME.mo, m.mo) || newIds(ME.nt, m.nt) || newIds(ME.mgrReqs, m.mgrReqs))) { toast('New update from Manager'); shouldShowModal = true; }
-        ME = m; VC['me' + JSON.stringify([U, P, TOK])] = m; renderAlerts();
-        if (shouldShowModal) showModal();
-        if (CUR === 'acc' && ACC_SUB === 'req' && !typing()) vMemberAcc();
-        return;
-      }
-      ME = m; VC['me' + JSON.stringify([U, P, TOK])] = m; setBell(); renderAlerts();
-    } catch (e) {}
-  }, 20000);
-}
-
-const moTxt = m => {
-  const d1 = fmt(m[1]), d2 = fmt(m[3]);
-  const per = m[1] === m[3] ? (m[2] === m[4] ? d1 + ' (' + SH[m[2]] + ')' : d1 + ' (All day)') : d1 + ' (' + SH[m[2]] + ') to ' + d2 + ' (' + SH[m[4]] + ')';
-  return per + (m[5] ? ' · ' + m[5] : '');
-};
-
-function notices() {
-  const n = [], t = ME.today || I.today;
-  if (ROLE !== 'U' || ME.messEnded || !I.start || I.end) return n;
-  const disSaved = getDisNt(), paidAdv = getPaidAdv();
-
-  if (ME.blocked) n.push({k: 'blk', lvl: 'red', act: "go('acc','req')", html: `<b>Account Frozen:</b> ${tk(ME.due)} due. Pay advance or request grace.<span class="bn-sub">বকেয়ার কারণে মিল ফ্রিজ আছে। অ্যাডভান্স দিন বা গ্রেস চান।</span>`});
-  else if (ME.due > 0 && ME.graceUntil) n.push({k: 'gr', lvl: dayGap(t, ME.graceUntil) <= 0 ? 'red' : 'warn', act: "go('acc','req')", html: `<b>Payment Notice:</b> Pay ${tk(ME.due)} by ${fmt(ME.graceUntil)} to avoid freeze.<span class="bn-sub">${fmt(ME.graceUntil)}-এর মধ্যে ${tk(ME.due)} পরিশোধ করুন।</span>`});
-
-  (ME.mgrReqs || []).filter(r => String(r[8]).trim() === 'Open' && String(r[3] || '').startsWith('GUEST_CONFIRM:')).forEach(r => {
-    const parts = String(r[3]).split(':');
-    const gDate = parts[1] || t, gShift = parts[2] || 'D', gCount = parts[3] || '1';
-    n.push({
-      k: 'gconf_' + r[0],
-      lvl: 'warn',
-      customHtml: `<div class="alert warn"><div><b>Guest Meal Approval Needed:</b> ${esc(gCount)} Guest (${SH[gShift] || gShift}) on ${fmt(gDate)}. Approve only if it is yours.<span class="bn-sub">ম্যানেজার আপনার নামে ${esc(gCount)}টি গেস্ট মিল পাঠিয়েছেন। আপনার হলে Approve করুন।</span><div class="flex" style="margin-top:8px"><button class="btn sm" onclick="decideGuestConfirm('${esc(r[0])}',true)">Approve Guest Meal</button><button class="btn sm red" onclick="decideGuestConfirm('${esc(r[0])}',false)">Reject</button></div></div></div>`
-    });
-  });
-
-  (ME.duties || []).filter(d => d[1] === U && d[3] >= t && Number(d[4] || 0) === 0).forEach(d => {
-    const st = dutyStatusInfo(d, t);
-    n.push({k: 'duty_' + d[0], lvl: st.group === 'running' || dayGap(t, d[2]) <= 1 ? 'red' : 'warn', html: `<b>Bazar Duty:</b> ${fmt(d[2])} to ${fmt(d[3])} (${esc(st.detail)})<span class="bn-sub">বাজার এন্ট্রি দিলে এই নোটিশ অটো চলে যাবে।</span>`});
-  });
-
-  (ME.nt || []).forEach(x => { const nid = 'nt_' + x[0]; if (disSaved.indexOf(nid) < 0) n.push({k: nid, lvl: 'info', once: 1, dis: 1, persistDis: true, modal: true, html: `<b>Notice:</b> ${esc(x[1])}<span class="bn-sub">ম্যানেজারের নতুন নোটিশ।</span>`}); });
-  (ME.mo || []).forEach(m => { const mid = 'mo_' + m[0]; if (disSaved.indexOf(mid) < 0) n.push({k: mid, lvl: m[1] <= t ? 'red' : 'warn', once: 1, dis: 1, persistDis: true, html: `<b>Mess Closed:</b> ${esc(moTxt(m))}<span class="bn-sub">নির্ধারিত সময়ে মেস বন্ধ থাকবে।</span>`}); });
-  (ME.adv || []).filter(a => String(a[5] || '').toLowerCase() !== 'paid' && paidAdv.indexOf(String(a[0])) < 0).forEach(a => {
-    n.push({k: 'adv_' + a[0], lvl: dayGap(t, a[2]) <= 1 ? 'red' : 'warn', act: `payAdv('${a[0]}')`, html: `<b>Advance Request:</b> ${tk(a[1])} due ${fmt(a[2])}${a[3] ? ' · ' + esc(a[3]) : ''}<span class="bn-sub">নির্ধারিত তারিখের মধ্যে অ্যাডভান্স জমা দিন।</span>`});
-  });
-
-  const o = {red: 0, warn: 1, ok: 2, info: 3};
-  return n.sort((a, b) => o[a.lvl] - o[b.lvl]);
-}
-
-function decideGuestConfirm(reqId, ok) {
-  if (SUBMITTING) return; SUBMITTING = true;
-  run('mgr', '__manager', P, 'confirmGuest', { id: reqId, ok }, TOK).catch(() => call('replyMgrReq', [U, P, reqId, ok ? 'Approved Guest Meal' : 'Rejected Guest Meal', TOK])).then(() => {
-    SUBMITTING = false;
-    VC = {};
-    setSavedBanner(ok ? 'Guest Meal Approved!' : 'Guest Meal Rejected!', ok ? 'গেস্ট মিল অনুমোদিত হয়েছে!' : 'গেস্ট মিল বাতিল করা হয়েছে!', '');
-    toast(ok ? 'Guest meal approved' : 'Rejected');
-    if (CUR && VIEWS[CUR]) VIEWS[CUR]();
-  }).catch(e => { SUBMITTING = false; err(e); });
-}
-
-function renderAlerts() {
-  const list = notices().filter(x => !DIS[x.k]);
-  $('#al').innerHTML = list.map(x => x.customHtml ? x.customHtml : `<div class="alert ${x.lvl}"><div>${x.html}${x.act ? ` <a onclick="${x.act}">Pay Now</a>` : ''}</div>${x.dis ? `<button class="x" onclick="dis('${x.k}',${x.persistDis ? 'true' : 'false'})">×</button>` : ''}</div>`).join('');
-}
-function dis(k, persist) { DIS[k] = 1; if (persist) addDisNt(k); renderAlerts(); }
-
-function showModal() {
-  const seen = getSeen(); MIDS = [];
-  const items = notices().filter(x => !x.customHtml && (x.modal !== undefined ? x.modal : x.lvl !== 'info') && (!x.once || seen.indexOf(x.k) < 0)).map(x => { if (x.once) MIDS.push(x.k); return {lvl: x.lvl, html: x.html}; });
-  let goReq = false;
-  if (ROLE === 'U') {
-    (ME.mine || []).filter(r => r[8] !== 'Pending').forEach(r => {
-      const sigKey = r[0] + '|' + r[8] + '|' + (r[9] || '');
-      if (seen.indexOf(sigKey) < 0) {
-        MIDS.push(sigKey);
-        const ok = r[8] === 'Approved';
-        const changed = /changed from/i.test(String(r[9] || ''));
-        items.push({
-          lvl: changed ? 'warn' : (ok ? 'ok' : 'red'),
-          html: `<b>${esc(reqText(r))}</b>: <b>${r[8]}</b>${r[9] ? '<br>' + esc(r[9]) : ''}<span class="bn-sub">${changed ? 'ম্যানেজার অ্যাডভান্সের পরিমাণ পরিবর্তন করেছেন এবং কারণ যুক্ত করেছেন।' : (ok ? 'আপনার অনুরোধ অনুমোদিত হয়েছে।' : 'আপনার অনুরোধ বাতিল করা হয়েছে।')}</span>`
-        });
-      }
-    });
-  } else if (ME.pending > 0) {
-    items.push({lvl: 'warn', html: `You have <b>${ME.pending}</b> pending request(s).<span class="bn-sub">আপনার কাছে ${ME.pending}টি পেন্ডিং রিকোয়েস্ট রয়েছে।</span>`});
-    goReq = true;
-  }
-  if (!items.length) return;
-  $('#mbox').innerHTML = `<h3>${ROLE === 'M' ? 'Pending Requests' : 'Updates'}</h3>${items.map(x => `<div class="alert ${x.lvl}" style="margin:0 0 8px"><div>${x.html}</div></div>`).join('')}<button class="btn" onclick="closeModal(${goReq})">${goReq ? 'Review Requests' : 'OK'}</button>`;
-  $('#modal').style.display = 'flex';
-}
-function closeModal(goReq) { $('#modal').style.display = 'none'; if (MIDS.length) addSeen(MIDS); MIDS = []; if (goReq) go('req'); }
-
-// ---------- Member Requests ----------
-const badgeOf = s => s === 'Approved' ? 'pos' : s === 'Rejected' ? 'neg' : 'warn';
-async function vReq(bar = '') {
-  let rep = null;
-  try { [ME, rep] = await Promise.all([rc('me', U, P, TOK), rc('report', U, P, TOK).catch(() => null)]); } catch (e) { return err(e); }
-  rep = applyCarryForwardToReport(rep);
-  syncSettledAdvances(ME); renderAlerts();
-
-  const others = I.names.filter(n => n !== U), mine = ME.mine || [], pendGrace = mine.some(r => r[3] === 'grace' && r[8] === 'Pending');
-  const paidAdv = getPaidAdv(), advs = (ME.adv || []).filter(a => String(a[5] || '').toLowerCase() !== 'paid' && paidAdv.indexOf(String(a[0])) < 0);
-  const myBal = (rep && rep.ok && rep.m && rep.m[U]) ? Number(rep.m[U].bal || 0) : 0;
-  const balNote = myBal < 0
-    ? `<div class="alert warn"><div><b>Current Balance: −${tk(Math.abs(myBal))}</b><span class="bn-sub">বর্তমান দেয় −${tk(Math.abs(myBal))} আছে; অ্যাডভান্স দিলে সেটি (−) হবে না, ব্যালেন্সে যোগ হয়ে দেয় কমাবে।</span></div></div>`
-    : myBal > 0 ? `<div class="alert ok"><div><b>Current Balance: +${tk(myBal)}</b><span class="bn-sub">বর্তমান পাওনা +${tk(myBal)} আছে।</span></div></div>` : '';
-
-  wrap(`${consumeSavedBanner()}${bar}
-  ${advs.length ? `<div class="card"><h3>Advance Requests</h3>${advs.map(a => `<div class="row"><div><b>${tk(a[1])}</b><small>Due ${fmt(a[2])}${a[3] ? ' · ' + esc(a[3]) : ''}</small></div><button class="btn sm" onclick="payAdv('${a[0]}')">Pay</button></div>`).join('')}</div>` : ''}
-  <div class="card">
-    <div class="p-head"><div><h3>Submit Advance</h3><p class="sub" style="margin:0">Select who received the money so the manager sees full details.<span class="bn-note">টাকা কার কাছে দিয়েছেন তা সিলেক্ট করুন, ম্যানেজার পুরো বিবরণ দেখতে পাবেন।</span></p></div>${rulesBtn('req')}</div>
-    ${balNote}
-    <label>Amount (৳)</label><input id="pa" type="number" inputmode="decimal" min="0" value="${PRE ? PRE.amount : ''}" placeholder="Example: 1000">
-    <label>Date</label><input id="pd" type="date" value="${ME.today}">
-    <label>Paid To (কার কাছে টাকা দিয়েছেন)</label><select id="pt"><option value="Manager">Manager</option>${others.map(n => `<option>${esc(n)}</option>`).join('')}</select>
-    <label>Note / Method (Optional)</label><input id="pn" value="${PRE ? esc(PRE.note) : ''}" placeholder="Example: Cash / bKash">
-    <button class="btn" onclick="payReview()">Continue</button>
-  </div>
-  <div class="card">
-    <h3>After-Cutoff Guest Meal Request</h3>
-    <p class="sub">Cutoff passed? Ask Manager to send approval request to the guest's member.<span class="bn-note">কাট-অফ পার হলে ম্যানেজারের মাধ্যমে সংশ্লিষ্ট মেম্বারের Approve-এর জন্য রিকোয়েস্ট পাঠান।</span></p>
-    <label>Guest's Member (কার গেস্ট)</label><select id="lg_m">${I.names.map(n => `<option ${n === U ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
-    <div class="flex"><div><label>Date</label><input type="date" id="lg_d" value="${ME.today}"></div><div><label>Shift</label><select id="lg_s"><option value="L">${SH.L}</option><option value="D" selected>${SH.D}</option></select></div></div>
-    <label>Guest Count</label><input id="lg_c" type="number" inputmode="numeric" min="1" value="1">
-    <button class="btn sec" onclick="sendLateGuestReq()">Request Manager for Member Approval</button>
-  </div>
-  <div class="card">
-    <h3>Send Request</h3>
-    <label>Message</label><textarea id="greq_txt" maxlength="300" placeholder="Write your request..."></textarea>
-    <button class="btn sec" onclick="sendGenReq()">Send Request</button>
-    ${ME.blocked ? `<div style="margin-top:12px">${pendGrace ? '<span class="badge warn">Grace pending</span>' : '<button class="btn sec" onclick="askGrace()">Request Grace Period</button>'}</div>` : ''}
-  </div>
-  <div class="card"><h3>Request History</h3>${mine.length ? mine.map(r => `<div class="row"><div><b>${r[3] === 'pay' ? 'Advance ' + tk(r[4]) + (r[6] ? ' → ' + esc(r[6]) : '') : r[3] === 'late_guest' ? 'Late Guest (' + esc(r[4]) + ')' : r[3] === 'grace' ? 'Grace Request' : esc(r[7])}</b>${r[9] ? `<small>${esc(r[9])}</small>` : (r[7] ? `<small>${esc(r[7])}</small>` : '')}</div><span class="badge ${badgeOf(r[8])}">${esc(STL[r[8]] || r[8])}</span></div>`).join('') : '<div class="empty">No requests</div>'}</div>`);
-}
-
-function sendLateGuestReq() {
-  if (SUBMITTING) return;
-  const forMember = $('#lg_m').value;
-  const date = $('#lg_d').value;
-  const shift = $('#lg_s').value;
-  const count = Number($('#lg_c').value);
-  if (!date || !(count > 0)) return toast('Enter date and guest count', 1);
-  SUBMITTING = true;
-  run('request', U, P, 'late_guest', { date, shift, count, note: 'For member: ' + forMember }, TOK).then(() => {
-    SUBMITTING = false;
-    setSavedBanner('Guest Request Sent!', 'গেস্ট রিকোয়েস্ট পাঠানো হয়েছে!', `Member: ${forMember} · ${count} guest(s)`);
-    toast('Sent to Manager');
-    vMemberAcc();
-  }).catch(e => { SUBMITTING = false; err(e); });
-}
-
-function payReview() {
-  const d = {amount: $('#pa').value, date: $('#pd').value, paidTo: $('#pt').value, note: $('#pn').value.trim(), ref: PRE ? PRE.ref : ''};
-  if (!(Number(d.amount) > 0) || !d.date) return toast('Enter amount and date', 1);
-  wrap(`<div class="card"><h3>Confirm Advance</h3><div class="table-wrap"><table><tr><td>Member</td><td><b>${esc(U)}</b></td></tr><tr><td>Amount</td><td><b>${tk(d.amount)}</b></td></tr><tr><td>Paid To</td><td><b>${esc(d.paidTo)}</b></td></tr><tr><td>Date</td><td><b>${fmt(d.date)}</b></td></tr><tr><td>Note</td><td><b>${esc(d.note || '-')}</b></td></tr></table></div><button class="btn" id="pc">Confirm & Send Once</button><button class="btn sec" onclick="vMemberAcc()">Edit</button></div>`);
-  $('#pc').onclick = () => {
-    if (SUBMITTING) return; SUBMITTING = true; $('#pc').disabled = true;
-    run('request', U, P, 'pay', d, TOK).then(() => {
-      SUBMITTING = false;
-      if (d.ref) addPaidAdv(d.ref);
-      PRE = null;
-      setSavedBanner('Advance Request Sent!', 'অ্যাডভান্স রিকোয়েস্ট পাঠানো হয়েছে!', `${tk(d.amount)} · Paid To: ${d.paidTo}`);
-      toast('Sent');
-      vMemberAcc();
-    }).catch(e => { SUBMITTING = false; if ($('#pc')) $('#pc').disabled = false; err(e); });
-  };
-}
-const sendGenReq = () => {
-  if (SUBMITTING) return;
-  const note = $('#greq_txt').value.trim(); if (!note) return toast('Enter message', 1);
-  SUBMITTING = true;
-  run('request', U, P, 'general', {note}, TOK).then(() => {
-    SUBMITTING = false; setSavedBanner('Request Sent!', 'রিকোয়েস্ট সফলভাবে পাঠানো হয়েছে!', note); toast('Sent'); vMemberAcc();
-  }).catch(e => { SUBMITTING = false; err(e); });
-};
-const askGrace = () => {
-  if (SUBMITTING) return; SUBMITTING = true;
-  run('request', U, P, 'grace', {}, TOK).then(() => {
-    SUBMITTING = false; setSavedBanner('Grace Request Sent!', 'গ্রেস রিকোয়েস্ট পাঠানো হয়েছে!', ''); toast('Sent'); vMemberAcc();
-  }).catch(e => { SUBMITTING = false; err(e); });
-};
-
-// ---------- Manager Requests ----------
-function checkAdvanceAmountChange(rid, origAmt) {
-  const el = document.getElementById('ra_' + rid);
-  const box = document.getElementById('chg_reason_box_' + rid);
-  if (!el || !box) return;
-  const curVal = Number(el.value);
-  const changed = curVal > 0 && Math.abs(curVal - Number(origAmt)) > 0.001;
-  box.style.display = changed ? 'block' : 'none';
-}
-
-async function vMgrReq() {
-  try { RQ = await M('reqs'); } catch (e) { return err(e); }
-  const pend = RQ.reqs.filter(x => String(x[8]).trim() === 'Pending');
-  const done = RQ.reqs.filter(x => String(x[8]).trim() !== 'Pending').slice(0, 12);
-  ME.pending = pend.length + (RQ.signups || []).length; lastPend = ME.pending; setBell();
-
-  wrap(`${consumeSavedBanner()}<div class="card"><h2>Requests</h2>${!pend.length && !(RQ.signups || []).length ? '<div class="empty">No pending requests<span class="bn-note">কোনো পেন্ডিং রিকোয়েস্ট নেই।</span></div>' : ''}</div>
-  ${(RQ.signups || []).length ? `<div class="card"><h3>New Signups (${RQ.signups.length})</h3>${RQ.signups.map((s, i) => `<div class="row"><div><b>${esc(s.name)}</b><small>${esc(s.phone || '-')}</small></div><div style="display:flex;gap:6px"><button class="btn sm" onclick="rqSign(${i},'approve')">Approve</button><button class="btn sm red" onclick="rqSign(${i},'reject')">Reject</button></div></div>`).join('')}</div>` : ''}
-  ${pend.map(r => {
-    const rid = esc(r[0]);
-    const memberName = esc(r[2]);
-    const origAmt = Number(r[4] || 0);
-    const reqDate = r[5] ? fmt(r[5]) : '-';
-    const paidTo = r[6] || 'Manager';
-    const noteTxt = r[7] || '-';
-    const guessMember = (noteTxt.match(/For member:\s*([^·]+)/i) || [])[1] || r[2];
-    return `<div class="card">
-      <h3>${r[3] === 'pay' ? 'Advance Request: ' + memberName : r[3] === 'late_guest' ? 'Late Guest Request: ' + memberName : r[3] === 'grace' ? 'Grace Request: ' + memberName : 'Request: ' + memberName}</h3>
-      <div class="detail-box">
-        <div><b>Requested By:</b> ${memberName}</div>
-        ${r[3] === 'pay' ? `<div><b>Requested Amount:</b> ${tk(origAmt)}</div><div><b>Paid To (কার কাছে টাকা):</b> <span class="badge info">${esc(paidTo)}</span></div><div><b>Date:</b> ${esc(reqDate)}</div>` : ''}
-        ${r[3] === 'late_guest' ? `<div><b>Guest Count:</b> ${esc(origAmt || 1)} · <b>Date:</b> ${esc(reqDate)} · <b>Shift:</b> ${esc(SH[paidTo] || paidTo)}</div>` : ''}
-        <div><b>Details / Note:</b> ${esc(noteTxt)}</div>
-      </div>
-      ${r[3] === 'pay' ? `
-        <label>Approve Amount (৳) — পরিবর্তন করলে কারণ দিতে হবে</label>
-        <input id="ra_${rid}" type="number" inputmode="decimal" min="0" value="${origAmt}" oninput="checkAdvanceAmountChange('${rid}', ${origAmt})">
-        <div id="chg_reason_box_${rid}" style="display:none;margin-top:8px">
-          <label style="color:#991b1b">Reason for Changing Amount * (পরিবর্তনের কারণ)</label>
-          <input id="rcr_${rid}" placeholder="Example: Adjusted per cash receipt / partial payment">
-          <div class="hint">Member will receive a notification with this reason.<span class="bn-sub">টাকা পরিবর্তন করলে এই কারণসহ মেম্বারের কাছে নোটিফিকেশন যাবে।</span></div>
-        </div>
-      ` : r[3] === 'late_guest' ? `
-        <label>Assign Guest to Member (কার গেস্ট — মেম্বার Approve করলে যুক্ত হবে)</label>
-        <select id="lgm_${rid}">${I.names.map(n => `<option ${n === guessMember.trim() ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
-        <div class="flex"><div><label>Guest Count</label><input id="lgc_${rid}" type="number" min="1" value="${origAmt || 1}"></div><div><label>Shift</label><select id="lgs_${rid}"><option value="L" ${paidTo === 'L' ? 'selected' : ''}>${SH.L}</option><option value="D" ${paidTo !== 'L' ? 'selected' : ''}>${SH.D}</option></select></div></div>
-      ` : r[3] === 'general' ? `<label>Reply (Optional)</label><input id="rr_${rid}">` : ''}
-      <div class="flex" style="margin-top:10px">
-        ${r[3] === 'grace'
-          ? `<button class="btn" style="margin:0" onclick="rqGrace('${rid}',1)">Approve 1d</button><button class="btn" style="margin:0" onclick="rqGrace('${rid}',2)">Approve 2d</button><button class="btn red" style="margin:0" onclick="rqGrace('${rid}',0)">Reject</button>`
-          : r[3] === 'late_guest'
-            ? `<button class="btn" style="margin:0" onclick="rqLateGuest('${rid}',true)">Send to Member for Approval</button><button class="btn red" style="margin:0" onclick="rqLateGuest('${rid}',false)">Reject</button>`
-            : `<button class="btn" style="margin:0" onclick="${r[3] === 'pay' ? `rqPay('${rid}',${origAmt},true)` : `rqGen('${rid}',true)`}">Approve</button><button class="btn red" style="margin:0" onclick="${r[3] === 'pay' ? `rqPay('${rid}',${origAmt},false)` : `rqGen('${rid}',false)`}">Reject</button>`}
-      </div>
-    </div>`;
-  }).join('')}
-  ${done.length ? `<div class="card"><h3>Recent Decisions</h3>${done.map(r => `<div class="row"><div><b>${esc(r[2])}</b><small>${esc(r[9] || r[3])}</small></div><span class="badge ${badgeOf(r[8])}">${esc(STL[r[8]] || r[8])}</span></div>`).join('')}</div>` : ''}`);
-}
-
-const rqLateGuest = (id, ok) => {
-  if (SUBMITTING) return;
-  let reason = '';
-  if (!ok) { reason = prompt('Reason for rejection:'); if (reason === null) return; if (!reason.trim()) return toast('Reason required', 1); }
-  const forMember = ok && document.getElementById('lgm_' + id) ? document.getElementById('lgm_' + id).value : '';
-  const count = ok && document.getElementById('lgc_' + id) ? Number(document.getElementById('lgc_' + id).value || 1) : 1;
-  const shift = ok && document.getElementById('lgs_' + id) ? document.getElementById('lgs_' + id).value : 'D';
-  SUBMITTING = true;
-  M('decide', { id, ok, forMember, amount: count, shift, reason }).then(() => {
-    SUBMITTING = false;
-    VC = {};
-    setSavedBanner(ok ? 'Sent for Member Approval!' : 'Rejected!', ok ? `${forMember} Approve করলে গেস্ট মিল যুক্ত হবে।` : 'রিকোয়েস্ট বাতিল করা হয়েছে!', '');
-    toast(ok ? 'Sent to member' : 'Rejected');
-    vMgrReq();
-  }).catch(e => { SUBMITTING = false; err(e); });
-};
-
-const rqSign = (i, a) => {
-  if (SUBMITTING) return; SUBMITTING = true;
-  M(a, {name: RQ.signups[i].name}).then(async () => {
-    SUBMITTING = false; setSavedBanner('Member Updated!', 'মেম্বার অনুমোদিত/আপডেট হয়েছে!', RQ.signups[i].name);
-    toast('Approved'); I = stamp(await run('init')); vMgrReq();
-  }).catch(e => { SUBMITTING = false; err(e); });
-};
-
-const rqPay = (id, origAmt, ok) => {
-  if (SUBMITTING) return;
-  let reason = '', changeReason = '';
-  if (!ok) {
-    reason = prompt('Reason for rejection:');
-    if (reason === null) return;
-    if (!reason.trim()) return toast('Reason required', 1);
-  }
-  const amtEl = document.getElementById('ra_' + id);
-  const amtVal = amtEl ? Number(amtEl.value) : origAmt;
-  if (ok) {
-    if (!(amtVal > 0)) return toast('Enter a valid amount', 1);
-    const changed = Math.abs(amtVal - Number(origAmt)) > 0.001;
-    if (changed) {
-      const crEl = document.getElementById('rcr_' + id);
-      changeReason = crEl ? crEl.value.trim() : '';
-      if (!changeReason) {
-        if (crEl) crEl.focus();
-        return toast('Amount changed — please write a reason first', 1);
-      }
-    }
-  }
-  const rqRow = (RQ.reqs || []).find(x => String(x[0]) === String(id));
-  SUBMITTING = true;
-  M('decide', {id, ok, amount: ok ? amtVal : 0, reason, changeReason}).then(() => {
-    SUBMITTING = false;
-    if (ok && rqRow && rqRow[10]) addPaidAdv(String(rqRow[10]));
-    VC = {};
-    setSavedBanner(ok ? 'Approved!' : 'Rejected!', ok ? 'অনুমোদিত হয়েছে ও মেম্বারকে জানানো হয়েছে!' : 'রিকোয়েস্ট বাতিল করা হয়েছে!', ok && changeReason ? `Amount updated · Reason: ${changeReason}` : '');
-    toast(ok ? 'Approved' : 'Rejected');
-    vMgrReq();
-  }).catch(e => { SUBMITTING = false; err(e); });
-};
-
-const rqGrace = (id, n) => {
-  if (SUBMITTING) return;
-  let reason = '';
-  if (!n) { reason = prompt('Reason for rejection:'); if (reason === null) return; if (!reason.trim()) return toast('Reason required', 1); }
-  SUBMITTING = true;
-  M('decide', {id, ok: n > 0, days: n, reason}).then(() => {
-    SUBMITTING = false; VC = {}; setSavedBanner(n ? 'Grace Approved!' : 'Rejected!', n ? `${n} দিনের গ্রেস অনুমোদিত হয়েছে!` : 'বাতিল করা হয়েছে!', '');
-    toast(n ? `${n}d grace approved` : 'Rejected'); vMgrReq();
-  }).catch(e => { SUBMITTING = false; err(e); });
-};
-
-const rqGen = (id, ok) => {
-  if (SUBMITTING) return;
-  let reason = '';
-  if (!ok) { reason = prompt('Reason for rejection:'); if (reason === null) return; if (!reason.trim()) return toast('Reason required', 1); }
-  const repEl = document.getElementById('rr_' + id);
-  const reply = ok && repEl ? repEl.value.trim() : '';
-  SUBMITTING = true;
-  M('decide', {id, ok, reply, reason}).then(() => {
-    SUBMITTING = false; VC = {}; setSavedBanner(ok ? 'Approved!' : 'Rejected!', ok ? 'রিকোয়েস্ট অনুমোদিত হয়েছে!' : 'বাতিল করা হয়েছে!', '');
-    toast(ok ? 'Approved' : 'Rejected'); vMgrReq();
-  }).catch(e => { SUBMITTING = false; err(e); });
-};
-
-// ---------- Duty, Advance & Notices ----------
-function applyDutyPreset(baseDate, spanDays, btnEl) {
-  const fEl = $('#df'), tEl = $('#dt'); if (!fEl || !tEl) return;
-  tEl.value = addD(fEl.value || baseDate, Math.max(0, spanDays - 1));
-  document.querySelectorAll('.duty-chip').forEach(c => c.classList.remove('on')); if (btnEl) btnEl.classList.add('on'); updateDutyHint();
-}
-function setDutyStartToday(today, spanDays, btnEl) {
-  const fEl = $('#df'), tEl = $('#dt'); if (!fEl || !tEl) return;
-  fEl.value = today; tEl.value = addD(today, Math.max(0, spanDays - 1));
-  document.querySelectorAll('.duty-chip').forEach(c => c.classList.remove('on')); if (btnEl) btnEl.classList.add('on'); updateDutyHint();
-}
-function updateDutyHint() {
-  const fEl = $('#df'), tEl = $('#dt'), mEl = $('#dm'), hEl = $('#duty_preview'); if (!fEl || !tEl || !hEl) return;
-  const fVal = fEl.value, tVal = tEl.value, mVal = mEl ? mEl.value : '';
-  if (!fVal || !tVal || tVal < fVal) { hEl.innerHTML = `<span style="color:#dc2626">End date must be on or after start date.<span class="bn-sub">শেষের তারিখ শুরুর তারিখের সমান বা পরের হতে হবে।</span></span>`; return; }
-  const clashes = (ME.duties || []).filter(d => !(tVal < d[2] || fVal > d[3]));
-  hEl.innerHTML = `<b>${esc(mVal)}</b> · <b>${dayGap(fVal, tVal) + 1}d</b> (${fmt(fVal)} → ${fmt(tVal)})${clashes.length ? `<div style="color:#b45309;margin-top:4px">Overlap: ${clashes.map(c => esc(c[1])).join(', ')}<span class="bn-sub">এই তারিখে অন্যজনের বাজার ডিউটি রয়েছে।</span></div>` : ''}`;
-}
-
-async function vDuty(bar = '') {
-  try { ME = await rc('me', U, P, TOK); } catch (e) { return err(e); }
-  renderAlerts();
-  if (ME.messEnded || !I.start || I.end) return wrap(`${bar}<div class="card empty"><h3>Duty Schedule</h3><p>Mess cycle ended; duty schedule cleared.<span class="bn-note">মেস শেষ হওয়ায় বাজার ডিউটি শিডিউল মুছে গেছে।</span></p></div>`);
-  const t = ME.today || I.today, l = ME.duties || [];
-  let mgrCard = '';
-  if (ROLE === 'M') {
-    mgrCard = `<div class="card"><div class="p-head"><div><h3>Assign Bazar Duty</h3><p class="sub" style="margin:0">Example: Select member and tap 3d.</p></div>${rulesBtn('duty')}</div>
-      <label>Member</label><select id="dm" onchange="updateDutyHint()">${I.names.map(n => `<option>${esc(n)}</option>`).join('')}</select>
-      <div class="chip-row">
-        <button type="button" class="chip duty-chip" onclick="setDutyStartToday('${t}',1,this)">1d Today</button>
-        <button type="button" class="chip duty-chip" onclick="setDutyStartToday('${t}',2,this)">2d</button>
-        <button type="button" class="chip duty-chip on" onclick="applyDutyPreset('${t}',3,this)">3d</button>
-        <button type="button" class="chip duty-chip" onclick="applyDutyPreset('${t}',7,this)">7d</button>
-      </div>
-      <div class="flex"><div><label>From</label><input type="date" id="df" value="${t}" onchange="updateDutyHint()"></div><div><label>To</label><input type="date" id="dt" value="${addD(t, 2)}" onchange="updateDutyHint()"></div></div>
-      <div id="duty_preview" class="adv-box" style="font-size:13px"></div>
-      <button class="btn" onclick="dutyAdd()">Add Duty</button></div>`;
-  }
-  wrap(`${bar}${mgrCard}<div class="card"><div class="p-head"><div><h3>Duty Schedule</h3></div>${ROLE !== 'M' ? rulesBtn('duty') : ''}</div>${l.length ? l.map(d => { const st = dutyStatusInfo(d, t), me = d[1] === U; return `<div class="row"><div><b>${esc(d[1])}${me ? ' (You)' : ''}</b><small>${fmt(d[2])} – ${fmt(d[3])} · ${esc(st.detail)}</small></div><div style="display:flex;gap:6px;align-items:center"><span class="badge ${st.badgeClass}">${st.badgeText}</span>${ROLE === 'M' ? `<button class="btn sm red" onclick="dutyDel('${d[0]}')">Remove</button>` : ''}</div></div>`; }).join('') : '<div class="empty">No duties</div>'}</div>`);
-  if (ROLE === 'M') updateDutyHint();
-}
-
-const dutyAdd = () => { const d = {member: $('#dm').value, from: $('#df').value, to: $('#dt').value}; if (!d.from || !d.to || d.to < d.from) return toast('Invalid dates', 1); M('dutyAdd', d).then(() => { toast('Added'); VIEWS[CUR](); }).catch(err); };
-const dutyDel = id => confirm('Remove duty?') && M('dutyDel', {id}).then(() => { toast('Removed'); VIEWS[CUR](); }).catch(err);
-
-function payAdv(id) { const a = (ME.adv || []).find(x => x[0] === id); if (!a) return toast('Already settled', 1); PRE = {amount: a[1], ref: id, note: a[3] || 'Advance'}; go('acc', 'req'); }
-
-async function vAdv(bar = '') {
-  let l; try { l = await M('adv'); } catch (e) { return err(e); }
-  const paidLocal = getPaidAdv(), isSettled = r => String(r[6] || '').toLowerCase() === 'paid' || paidLocal.indexOf(String(r[0])) >= 0;
-  const t = ME.today || I.today, open = l.filter(r => !isSettled(r));
-  wrap(`${bar}<div class="card"><h3>Request Advance</h3>
-  <label class="chk"><input type="checkbox" checked onchange="document.querySelectorAll('.am').forEach(c => c.checked = this.checked)"> <b>Select All</b></label>
-  ${I.names.map(n => `<label class="chk"><input type="checkbox" class="am" value="${esc(n)}" checked> ${esc(n)}</label>`).join('')}
-  <label>Amount Each (৳)</label><input id="aa" type="number" inputmode="decimal" min="0" placeholder="Example: 1500">
-  <label>Due Date</label><input id="ad" type="date" value="${addD(t, 7)}">
-  <label>Note (Optional)</label><input id="an" placeholder="Example: Bazar advance">
-  <button class="btn" onclick="advReview()">Continue</button></div>
-  <div class="card"><h3>Open Requests (${open.length})</h3>${open.length ? open.map(r => `<div class="row"><div><b>${esc(r[2])}</b><small>${tk(r[3])} · Due ${fmt(r[4])}${r[5] ? ' · ' + esc(r[5]) : ''}</small></div><div style="display:flex;gap:6px"><button class="btn sm" onclick="advAct('advDone','${r[0]}')">Paid</button><button class="btn sm red" onclick="advAct('advDel','${r[0]}')">Cancel</button></div></div>`).join('') : '<div class="empty">None</div>'}</div>`);
-}
-function advReview() {
-  const names = Array.from(document.querySelectorAll('.am')).filter(c => c.checked).map(c => c.value);
-  const d = {members: names, amount: $('#aa').value, due: $('#ad').value, note: $('#an').value.trim()};
-  if (!names.length || !(Number(d.amount) > 0) || !d.due) return toast('Select members, amount, and due date', 1);
-  wrap(`<div class="card"><h3>Confirm Advance</h3><div class="table-wrap"><table><tr><td>Members</td><td><b>${names.map(esc).join(', ')}</b></td></tr><tr><td>Amount Each</td><td><b>${tk(d.amount)}</b></td></tr><tr><td>Due</td><td><b>${fmt(d.due)}</b></td></tr></table></div><button class="btn" id="advc">Send</button><button class="btn sec" onclick="vDB()">Edit</button></div>`);
-  $('#advc').onclick = () => {
-    if (SUBMITTING) return; SUBMITTING = true; $('#advc').disabled = true;
-    M('advAdd', d).then(n => { SUBMITTING = false; toast('Sent to ' + n); vDB(); }).catch(e => { SUBMITTING = false; if ($('#advc')) $('#advc').disabled = false; err(e); });
-  };
-}
-const advAct = (a, id) => { if (a !== 'advDone' && !confirm('Cancel request?')) return; M(a, {id}).then(() => { if (a === 'advDone') addPaidAdv(id); toast('Updated'); vDB(); }).catch(err); };
-
-function syncCustomNoticeDays() { const s = $('#nt_d'), b = $('#nt_custom_box'); if (s && b) b.style.display = s.value === 'custom' ? 'block' : 'none'; }
-
-async function vAnn(bar = '', mode = 'nt') {
-  let nt, mo; try { [nt, mo] = await Promise.all([M('nt'), M('mo')]); } catch (e) { return err(e); }
-  const t = ME.today || I.today, act = nt.filter(r => r[3] >= t), up = mo.filter(r => r[4] >= t).sort((a, b) => a[2] < b[2] ? -1 : 1);
-  const shSel = (id, v) => `<select id="${id}"><option value="L" ${v === 'L' ? 'selected' : ''}>${SH.L}</option><option value="D" ${v === 'D' ? 'selected' : ''}>${SH.D}</option></select>`;
-
-  const ntCard = `<div class="card"><h3>Publish Notice</h3>
-  <label>Message</label><textarea id="nt_t" maxlength="300" placeholder="Example: Cook will be off tomorrow morning."></textarea>
-  <label>Duration</label><select id="nt_d" onchange="syncCustomNoticeDays()"><option value="1">1 Day</option><option value="2">2 Days</option><option value="3" selected>3 Days</option><option value="5">5 Days</option><option value="7">7 Days</option><option value="custom">Custom Days</option></select>
-  <div id="nt_custom_box" style="display:none;margin-top:8px"><label>Days</label><input id="nt_days_num" type="number" min="1" max="365" value="4"></div>
-  <button class="btn" onclick="ntSend()">Publish</button>
-  ${act.length ? `<h3 style="margin-top:16px">Active Notices</h3>${act.map(r => `<div class="row"><div>${esc(r[2])}<small>Until ${fmt(r[3])}</small></div><button class="btn sm red" onclick="ntDel('${r[0]}')">Delete</button></div>`).join('')}` : ''}</div>`;
-
-  const moCard = `<div class="card"><h3>Mess Closure</h3>
-  <label>From</label><div class="flex"><input type="date" id="mo_f" value="${t}">${shSel('mo_fs', 'L')}</div>
-  <label>To</label><div class="flex"><input type="date" id="mo_t" value="${t}">${shSel('mo_ts', 'L')}</div>
-  <label>Reason (Optional)</label><input id="mo_n" maxlength="100" placeholder="Example: Holiday">
-  <button class="btn red" onclick="moAdd()">Announce Closure</button>
-  ${up.length ? `<h3 style="margin-top:16px">Scheduled</h3>${up.map(r => `<div class="row"><div>${moTxt([r[0], r[2], r[3], r[4], r[5], r[6]])}</div><button class="btn sm sec" onclick="moDel('${r[0]}')">Cancel</button></div>`).join('')}` : ''}</div>`;
-
-  wrap(bar + (mode === 'mo' ? moCard : ntCard));
-}
-
-const ntSend = () => {
-  if (SUBMITTING) return;
-  const text = $('#nt_t').value.trim(); if (!text) return toast('Enter message', 1);
-  const selVal = $('#nt_d').value, days = selVal === 'custom' ? Number($('#nt_days_num').value) : Number(selVal);
-  if (!days || days < 1) return toast('Enter valid days', 1);
-  SUBMITTING = true;
-  M('ntAdd', {text, days}).then(() => { SUBMITTING = false; toast('Published'); vNC(); }).catch(e => { SUBMITTING = false; err(e); });
-};
-const ntDel = id => confirm('Delete notice?') && M('ntDel', {id}).then(() => { toast('Deleted'); vNC(); }).catch(err);
-const moAdd = () => {
-  if (SUBMITTING) return;
-  const d = {from: $('#mo_f').value, fromShift: $('#mo_fs').value, to: $('#mo_t').value, toShift: $('#mo_ts').value, note: $('#mo_n').value.trim()};
-  if (!d.from || !d.to || d.to < d.from) return toast('Invalid dates', 1);
-  SUBMITTING = true;
-  M('moAdd', d).then(() => { SUBMITTING = false; toast('Announced'); vNC(); }).catch(e => { SUBMITTING = false; err(e); });
-};
-const moDel = id => confirm('Cancel closure?') && M('moDel', {id}).then(() => { toast('Cancelled'); vNC(); }).catch(err);
-
-// ---------- Views Registry ----------
-const RO = {init: 1, boot: 1, login: 1, me: 1, report: 1, daily: 1, myOffs: 1};
-const VIEWS = {
-  rep: vRep,
-  meals: vMeals,
-  bazar: vBazarCat,
-  acc: vMemberAcc,
-  dir: vDir,
-  req: vMgrReq,
-  ent: vEnt,
-  db: vDB,
-  nc: vNC,
-  info: vMgrInfo
-};
-const typing = () => { const e = document.activeElement; return !!(e && /^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName) && $('#v').contains(e)); };
-const rc = (fn, ...a) => {
-  const k = fn + JSON.stringify(a), hit = VC[k], tab = CUR, get = () => call(fn, a).then(d => (VC[k] = d));
-  if (hit === undefined) { load(1, 'Loading...'); return get().finally(() => load(-1)); }
-  get().then(d => { if (JSON.stringify(d) !== JSON.stringify(hit) && CUR === tab && !typing() && VIEWS[tab]) VIEWS[tab](); }).catch(() => {});
-  return Promise.resolve(hit);
-};
-
-start();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;acts[b.dataset.a]?.(b.dataset,b)});
+document.addEventListener('change',e=>{const a=e.target.dataset.a;if(a==='lang')acts.lang();if(a==='srch')acts.srch()});
+let tm;
+document.addEventListener('input',e=>{
+  if(e.target.id!=='mc')return;
+  S.pick=null;clearTimeout(tm);
+  const q=e.target.value.trim().toLowerCase(),sg=$('#sg');
+  if(q.length<2||q.startsWith('mess-')){sg.innerHTML='';return}
+  tm=setTimeout(async()=>{
+    try{
+      const s=await getDocs(query(collection(db,'directory'),where('nameLower','>=',q),where('nameLower','<=',q+'\uf8ff'),limit(5)));
+      if($('#mc')?.value.trim().toLowerCase()!==q)return;
+      sg.innerHTML=s.empty?`<p class="mut">No mess found with this name. Try the code. / এই নামে মেস পাওয়া যায়নি, কোড দিয়ে চেষ্টা করুন।</p>`:s.docs.map(d=>{const x=d.data();return `<div class="card" data-a="pick" data-id="${d.id}" data-n="${esc(x.name)}" data-g="${esc(x.mgr)}" style="cursor:pointer;margin-bottom:8px"><b>${esc(x.name)}</b><div class="mut">Manager: ${esc(x.mgr)}</div></div>`}).join('');
+    }catch(err){}
+  },300);
+});
+render();
 </script>
-</body></html>
+</body>
+</html>
